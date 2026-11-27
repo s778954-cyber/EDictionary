@@ -40,6 +40,17 @@ export type ExampleRec = {
 export type Membership = { bookId: string; entryId: string; addedAt: number }
 export type ReviewRec = { entryId: string; due: number; right: number; wrong: number }
 export type SettingRec = { key: string; value: unknown }
+/** 雲端單字本（Supabase words 表）在手機上的副本：沒網路時也能看 */
+export type CloudWord = {
+  english: string
+  chinese: string
+  pos: string
+  example: string
+  type: string
+  category: string
+  subcategory: string
+  created_at: string
+}
 
 class EDictionaryDB extends Dexie {
   entries!: Table<EntryRec, string>
@@ -48,6 +59,7 @@ class EDictionaryDB extends Dexie {
   memberships!: Table<Membership, [string, string]>
   reviews!: Table<ReviewRec, string>
   settings!: Table<SettingRec, string>
+  cloudWords!: Table<CloudWord, string>
 
   constructor() {
     super('edictionary')
@@ -59,6 +71,7 @@ class EDictionaryDB extends Dexie {
       reviews: 'entryId, due',
       settings: 'key',
     })
+    this.version(2).stores({ cloudWords: 'english, category' })
     // 第一次打開：建好 4 本情境單字本（空的）和「待整理」
     this.on('populate', (tx) => {
       const now = Date.now()

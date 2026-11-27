@@ -305,3 +305,9 @@ button:disabled { opacity: 0.45; cursor: default; }
 /* 閃卡：喇叭放在卡片右上角（不能放在可點的卡片裡面） */
 .fcard-wrap { position: relative; flex: 1; display: flex; }
 .fcard-speaker { position: absolute; top: 16px; right: 16px; }
+/* 雲端單字本：點一下顯示中文 */
+.zh-reveal {
+  align-self: flex-start; min-height: 36px; padding: 6px 12px; border-radius: 8px; text-align: left;
+  border: 1px dashed var(--line-dash); color: var(--text-3); font-size: 0.875rem;
+}
+.zh-reveal.on { border: 1px solid rgba(var(--accent-rgb), 0.45); color: var(--accent-light); font-size: 0.9375rem; }

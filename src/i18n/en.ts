@@ -198,6 +198,21 @@ const en: Messages = {
   reviewNoBooks: 'Your books are empty. Look up words and add them, or import an Excel file.',
   nothingDue: 'Nothing due in this book. Pick "All" to review everything.',
   credits: 'Dictionary: ECDICT (MIT). Synonyms/antonyms: WordNet 3.1 (Princeton University). Syllables: Hypher.',
+
+  cloudTab: 'Cloud words',
+  localTab: 'My books',
+  cloudCategories: 'Categories',
+  cloudOther: 'Other',
+  cloudOff: 'Cloud not set up',
+  cloudNotSetup: 'Cloud words are not set up yet: add the Supabase URL and public key in Vercel (see README, "Cloud words").',
+  cloudSyncing: 'Syncing…',
+  cloudSynced: 'Synced · {n} words · {time}',
+  cloudOffline: 'Offline · showing {n} words from {time}',
+  cloudError: 'Sync failed. Tap Sync to try again later.',
+  cloudErrorCached: 'Sync failed · showing {n} words from {time}',
+  cloudEmpty: 'No words in the cloud yet. Run supabase/setup.sql in Supabase first.',
+  syncNow: 'Sync',
+  tapToShowZh: 'Tap to show Chinese',
 }
 
 export default en

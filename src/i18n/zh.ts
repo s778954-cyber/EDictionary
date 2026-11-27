@@ -211,6 +211,22 @@ const zh = {
   reviewNoBooks: '單字本裡還沒有字。先查字並加入單字本，或匯入 Excel。',
   nothingDue: '這本目前沒有待複習的字，可以選「全部」。',
   credits: '字典資料：ECDICT（MIT 授權）；同反義詞：WordNet 3.1（Princeton University）；拆音節：Hypher。',
+
+  // 雲端單字本
+  cloudTab: '雲端單字本',
+  localTab: '我的情境本',
+  cloudCategories: '分類',
+  cloudOther: '其他',
+  cloudOff: '雲端未設定',
+  cloudNotSetup: '雲端單字本還沒設定：要在 Vercel 填入 Supabase 的網址和公開金鑰（見 README「雲端單字本」）。',
+  cloudSyncing: '同步中…',
+  cloudSynced: '已同步 · {n} 字 · {time}',
+  cloudOffline: '離線 · 顯示上次同步的 {n} 字（{time}）',
+  cloudError: '同步失敗，請稍後按「同步」再試',
+  cloudErrorCached: '同步失敗 · 顯示上次的 {n} 字（{time}）',
+  cloudEmpty: '雲端還沒有單字。請先在 Supabase 執行 supabase/setup.sql。',
+  syncNow: '同步',
+  tapToShowZh: '點一下顯示中文',
 }
 
 export type Messages = Record<keyof typeof zh, string>

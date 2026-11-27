@@ -1,10 +1,12 @@
 // 6 單字本列表：依情境分類 + 待整理
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Page } from '../components/Page'
 import { BookGlyph, IconBook, IconDownload, IconNext, IconPlus } from '../components/Icons'
 import { NameSheet } from '../components/BookPicker'
+import { CloudBook } from '../components/CloudBook'
+import { cloudConfigured } from '../data/cloud'
 import { useSettings } from '../settings'
 import { createBook, db, INBOX } from '../data/db'
 import { useBooks, useMemberships } from '../data/books'
@@ -14,6 +16,9 @@ export default function Books() {
   const { t, lang } = useSettings()
   const nav = useNavigate()
   const [adding, setAdding] = useState(false)
+  // 上方分頁：雲端單字本／我的情境本（記在網址上，返回時停在同一頁）
+  const [params, setParams] = useSearchParams()
+  const tab = (params.get('tab') ?? (cloudConfigured ? 'cloud' : 'local')) as 'cloud' | 'local'
   const books = useBooks()
   const ms = useMemberships()
   const types = new Map((useLiveQuery(() => db.entries.toArray(), []) ?? []).map((e) => [e.id, e.type]))
@@ -45,6 +50,15 @@ export default function Books() {
         </div>
       </div>
 
+      <div className="seg" role="group">
+        <button type="button" className={tab === 'cloud' ? 'on' : ''} aria-pressed={tab === 'cloud'} onClick={() => setParams({ tab: 'cloud' }, { replace: true })}>{t('cloudTab')}</button>
+        <button type="button" className={tab === 'local' ? 'on' : ''} aria-pressed={tab === 'local'} onClick={() => setParams({ tab: 'local' }, { replace: true })}>{t('localTab')}</button>
+      </div>
+
+      {tab === 'cloud' ? (
+        <CloudBook />
+      ) : (
+      <>
       <div className="stack">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <span className="lab">{t('scenario')}</span>
@@ -85,6 +99,8 @@ export default function Books() {
           )}
         </div>
       </div>
+      </>
+      )}
 
       {adding && (
         <NameSheet

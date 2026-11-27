@@ -1,0 +1,1694 @@
+[
+  {
+    "english": "financial security",
+    "chinese": "財務安全感",
+    "pos": "",
+    "example": "Saving money gives me financial security.",
+    "type": "片語",
+    "category": "理財購物",
+    "subcategory": "金錢理財"
+  },
+  {
+    "english": "afford",
+    "chinese": "負擔得起",
+    "pos": "v.",
+    "example": "I can't afford a new car right now.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "金錢理財"
+  },
+  {
+    "english": "emergency fund",
+    "chinese": "緊急預備金",
+    "pos": "",
+    "example": "Try to keep an emergency fund for three months.",
+    "type": "片語",
+    "category": "理財購物",
+    "subcategory": "金錢理財"
+  },
+  {
+    "english": "financial",
+    "chinese": "財務的",
+    "pos": "adj.",
+    "example": "He gave me some financial advice.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "金錢理財"
+  },
+  {
+    "english": "interest",
+    "chinese": "利息；興趣",
+    "pos": "n.",
+    "example": "The bank pays a little interest on savings.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "金錢理財"
+  },
+  {
+    "english": "loan",
+    "chinese": "貸款",
+    "pos": "n.",
+    "example": "He took out a loan to buy a car.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "金錢理財"
+  },
+  {
+    "english": "debt",
+    "chinese": "債務",
+    "pos": "n.",
+    "example": "I want to pay off my debt this year.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "金錢理財"
+  },
+  {
+    "english": "source",
+    "chinese": "來源",
+    "pos": "n.",
+    "example": "My job is my main source of income.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "金錢理財"
+  },
+  {
+    "english": "income",
+    "chinese": "收入",
+    "pos": "n.",
+    "example": "Her monthly income is not very high.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "金錢理財"
+  },
+  {
+    "english": "splurge",
+    "chinese": "揮霍；大手筆花錢",
+    "pos": "v.",
+    "example": "I splurged on a nice dinner for my birthday.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "金錢理財"
+  },
+  {
+    "english": "make ends meet",
+    "chinese": "收支平衡；勉強維持生計",
+    "pos": "",
+    "example": "It's hard to make ends meet in a big city.",
+    "type": "片語",
+    "category": "理財購物",
+    "subcategory": "金錢理財"
+  },
+  {
+    "english": "live within your means",
+    "chinese": "量入為出",
+    "pos": "",
+    "example": "It's important to live within your means.",
+    "type": "片語",
+    "category": "理財購物",
+    "subcategory": "金錢理財"
+  },
+  {
+    "english": "impulse",
+    "chinese": "衝動",
+    "pos": "n.",
+    "example": "I bought these shoes on impulse.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "金錢理財"
+  },
+  {
+    "english": "set aside",
+    "chinese": "存下；留出",
+    "pos": "",
+    "example": "I set aside some money every month.",
+    "type": "片語",
+    "category": "理財購物",
+    "subcategory": "金錢理財"
+  },
+  {
+    "english": "resource",
+    "chinese": "資源",
+    "pos": "n.",
+    "example": "The library has many useful resources.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "金錢理財"
+  },
+  {
+    "english": "deduct",
+    "chinese": "扣除",
+    "pos": "v.",
+    "example": "The tax is deducted from my salary.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "金錢理財"
+  },
+  {
+    "english": "split",
+    "chinese": "分攤；分開",
+    "pos": "v.",
+    "example": "Let's split the bill.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "金錢理財"
+  },
+  {
+    "english": "expense",
+    "chinese": "花費；開銷",
+    "pos": "n.",
+    "example": "Food is my biggest expense.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "金錢理財"
+  },
+  {
+    "english": "invest",
+    "chinese": "投資",
+    "pos": "v.",
+    "example": "He wants to invest in stocks.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "金錢理財"
+  },
+  {
+    "english": "shop around",
+    "chinese": "貨比三家",
+    "pos": "",
+    "example": "It's a good idea to shop around before you buy.",
+    "type": "片語",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "trendy",
+    "chinese": "時髦的",
+    "pos": "adj.",
+    "example": "This café is very trendy.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "fabric",
+    "chinese": "布料",
+    "pos": "n.",
+    "example": "This shirt is made of soft fabric.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "casual",
+    "chinese": "休閒的；隨意的",
+    "pos": "adj.",
+    "example": "I like wearing casual clothes on weekends.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "reasonable price",
+    "chinese": "合理的價格",
+    "pos": "",
+    "example": "This hotel has a reasonable price.",
+    "type": "片語",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "discount",
+    "chinese": "折扣",
+    "pos": "n.",
+    "example": "Students can get a 10% discount.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "bargain",
+    "chinese": "便宜貨；划算",
+    "pos": "n.",
+    "example": "This jacket was a real bargain.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "affordable",
+    "chinese": "價格實惠的",
+    "pos": "adj.",
+    "example": "The food here is good and affordable.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "refund",
+    "chinese": "退款",
+    "pos": "n.",
+    "example": "Can I get a refund for this?",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "in stock",
+    "chinese": "有庫存",
+    "pos": "",
+    "example": "Is this size in stock?",
+    "type": "片語",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "out of stock",
+    "chinese": "缺貨",
+    "pos": "",
+    "example": "Sorry, this item is out of stock.",
+    "type": "片語",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "purchase",
+    "chinese": "購買",
+    "pos": "v.",
+    "example": "You can purchase tickets online.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "browse",
+    "chinese": "隨便看看；瀏覽",
+    "pos": "v.",
+    "example": "I'm just browsing, thanks.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "aisle",
+    "chinese": "走道",
+    "pos": "n.",
+    "example": "The milk is in aisle five.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "grocery",
+    "chinese": "食品雜貨",
+    "pos": "n.",
+    "example": "I need to buy some groceries after work.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "compare",
+    "chinese": "比較",
+    "pos": "v.",
+    "example": "Don't compare yourself with others.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "accessory",
+    "chinese": "配件",
+    "pos": "n.",
+    "example": "She bought some phone accessories.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "preorder",
+    "chinese": "預購",
+    "pos": "v.",
+    "example": "I preordered the new game.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "receipt",
+    "chinese": "收據",
+    "pos": "n.",
+    "example": "Please keep your receipt.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "counter",
+    "chinese": "櫃台",
+    "pos": "n.",
+    "example": "Please pay at the counter.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "stock",
+    "chinese": "庫存",
+    "pos": "n.",
+    "example": "We don't have that color in stock.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "cardigan",
+    "chinese": "開襟毛衣",
+    "pos": "n.",
+    "example": "Take a cardigan in case it gets cold.",
+    "type": "單字",
+    "category": "理財購物",
+    "subcategory": "購物消費"
+  },
+  {
+    "english": "forward",
+    "chinese": "轉寄",
+    "pos": "v.",
+    "example": "Please forward the email to me.",
+    "type": "單字",
+    "category": "電話",
+    "subcategory": "電話與溝通"
+  },
+  {
+    "english": "connection",
+    "chinese": "連結；關係",
+    "pos": "n.",
+    "example": "The internet connection is slow today.",
+    "type": "單字",
+    "category": "電話",
+    "subcategory": "電話與溝通"
+  },
+  {
+    "english": "cut off",
+    "chinese": "切斷；（電話）斷線",
+    "pos": "",
+    "example": "We got cut off in the middle of the call.",
+    "type": "片語",
+    "category": "電話",
+    "subcategory": "電話與溝通"
+  },
+  {
+    "english": "pick up",
+    "chinese": "接（電話）；撿起",
+    "pos": "",
+    "example": "Please pick up the phone.",
+    "type": "片語",
+    "category": "電話",
+    "subcategory": "電話與溝通"
+  },
+  {
+    "english": "hang up",
+    "chinese": "掛電話",
+    "pos": "",
+    "example": "Don't hang up, I'm still talking.",
+    "type": "片語",
+    "category": "電話",
+    "subcategory": "電話與溝通"
+  },
+  {
+    "english": "hold the line",
+    "chinese": "請稍候（電話中）",
+    "pos": "",
+    "example": "Please hold the line, I'll transfer your call.",
+    "type": "片語",
+    "category": "電話",
+    "subcategory": "電話與溝通"
+  },
+  {
+    "english": "ring back",
+    "chinese": "回電",
+    "pos": "",
+    "example": "Can I ring you back later?",
+    "type": "片語",
+    "category": "電話",
+    "subcategory": "電話與溝通"
+  },
+  {
+    "english": "on hold",
+    "chinese": "（電話）等候中",
+    "pos": "",
+    "example": "I was on hold for twenty minutes.",
+    "type": "片語",
+    "category": "電話",
+    "subcategory": "電話與溝通"
+  },
+  {
+    "english": "hold on",
+    "chinese": "稍等",
+    "pos": "",
+    "example": "Hold on, I'll get a pen.",
+    "type": "片語",
+    "category": "電話",
+    "subcategory": "電話與溝通"
+  },
+  {
+    "english": "signal",
+    "chinese": "訊號",
+    "pos": "n.",
+    "example": "There is no phone signal here.",
+    "type": "單字",
+    "category": "電話",
+    "subcategory": "電話與溝通"
+  },
+  {
+    "english": "landline",
+    "chinese": "市內電話",
+    "pos": "n.",
+    "example": "My parents still have a landline at home.",
+    "type": "單字",
+    "category": "電話",
+    "subcategory": "電話與溝通"
+  },
+  {
+    "english": "communicate",
+    "chinese": "溝通",
+    "pos": "v.",
+    "example": "We communicate by email.",
+    "type": "單字",
+    "category": "電話",
+    "subcategory": "電話與溝通"
+  },
+  {
+    "english": "express",
+    "chinese": "表達",
+    "pos": "v.",
+    "example": "It's hard to express my feelings in English.",
+    "type": "單字",
+    "category": "電話",
+    "subcategory": "電話與溝通"
+  },
+  {
+    "english": "notify",
+    "chinese": "通知",
+    "pos": "v.",
+    "example": "We will notify you by email.",
+    "type": "單字",
+    "category": "電話",
+    "subcategory": "電話與溝通"
+  },
+  {
+    "english": "reach",
+    "chinese": "聯絡上；到達",
+    "pos": "v.",
+    "example": "I couldn't reach him by phone.",
+    "type": "單字",
+    "category": "電話",
+    "subcategory": "電話與溝通"
+  },
+  {
+    "english": "rearrange",
+    "chinese": "重新安排",
+    "pos": "v.",
+    "example": "Can we rearrange the meeting to Friday?",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "hanger",
+    "chinese": "衣架",
+    "pos": "n.",
+    "example": "Put your shirt on a hanger.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "wardrobe",
+    "chinese": "衣櫃",
+    "pos": "n.",
+    "example": "My wardrobe is full of clothes.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "hang",
+    "chinese": "掛",
+    "pos": "v.",
+    "example": "Please hang your coat here.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "fold",
+    "chinese": "摺疊",
+    "pos": "v.",
+    "example": "Can you help me fold the clothes?",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "rinse",
+    "chinese": "沖洗",
+    "pos": "v.",
+    "example": "Rinse the cup with water.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "scrub",
+    "chinese": "刷洗",
+    "pos": "v.",
+    "example": "I scrubbed the floor this morning.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "wipe",
+    "chinese": "擦拭",
+    "pos": "v.",
+    "example": "Please wipe the table after dinner.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "vacuum",
+    "chinese": "吸塵",
+    "pos": "v.",
+    "example": "I vacuum the living room every Sunday.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "sweep",
+    "chinese": "掃地",
+    "pos": "v.",
+    "example": "Can you sweep the kitchen floor?",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "mess",
+    "chinese": "髒亂；亂七八糟",
+    "pos": "n.",
+    "example": "My room is a mess.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "clutter",
+    "chinese": "雜物；凌亂",
+    "pos": "n.",
+    "example": "There is too much clutter on my desk.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "spotless",
+    "chinese": "一塵不染的",
+    "pos": "adj.",
+    "example": "The hotel room was spotless.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "detergent",
+    "chinese": "洗衣精；清潔劑",
+    "pos": "n.",
+    "example": "We need to buy more detergent.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "stain",
+    "chinese": "污漬",
+    "pos": "n.",
+    "example": "There is a coffee stain on my shirt.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "chore",
+    "chinese": "家務",
+    "pos": "n.",
+    "example": "I do my chores on Saturday morning.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "sink",
+    "chinese": "水槽",
+    "pos": "n.",
+    "example": "Put the dirty dishes in the sink.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "laundry",
+    "chinese": "待洗衣物；洗衣",
+    "pos": "n.",
+    "example": "I do the laundry twice a week.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "tidy",
+    "chinese": "整齊的",
+    "pos": "adj.",
+    "example": "Keep your room tidy.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "studio",
+    "chinese": "套房；工作室",
+    "pos": "n.",
+    "example": "I live in a small studio near the station.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "家務清潔"
+  },
+  {
+    "english": "runny nose",
+    "chinese": "流鼻水",
+    "pos": "",
+    "example": "I have a runny nose and a sore throat.",
+    "type": "片語",
+    "category": "居家",
+    "subcategory": "飲食與健康"
+  },
+  {
+    "english": "allergic",
+    "chinese": "過敏的",
+    "pos": "adj.",
+    "example": "I'm allergic to cats.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "飲食與健康"
+  },
+  {
+    "english": "plate",
+    "chinese": "盤子",
+    "pos": "n.",
+    "example": "Please put the plates on the table.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "飲食與健康"
+  },
+  {
+    "english": "meal",
+    "chinese": "一餐",
+    "pos": "n.",
+    "example": "We had a nice meal together.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "飲食與健康"
+  },
+  {
+    "english": "ingredient",
+    "chinese": "食材；成分",
+    "pos": "n.",
+    "example": "What ingredients do you need for this cake?",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "飲食與健康"
+  },
+  {
+    "english": "itch",
+    "chinese": "癢",
+    "pos": "v.",
+    "example": "My arm itches after the mosquito bite.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "飲食與健康"
+  },
+  {
+    "english": "active",
+    "chinese": "活躍的；積極的",
+    "pos": "adj.",
+    "example": "My grandpa is still very active.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "飲食與健康"
+  },
+  {
+    "english": "habit",
+    "chinese": "習慣",
+    "pos": "n.",
+    "example": "Reading is a good habit.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "飲食與健康"
+  },
+  {
+    "english": "routine",
+    "chinese": "日常作息",
+    "pos": "n.",
+    "example": "Exercise is part of my daily routine.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "飲食與健康"
+  },
+  {
+    "english": "sedentary",
+    "chinese": "久坐不動的",
+    "pos": "adj.",
+    "example": "Office workers often have a sedentary lifestyle.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "飲食與健康"
+  },
+  {
+    "english": "drowsy",
+    "chinese": "昏昏欲睡的",
+    "pos": "adj.",
+    "example": "This medicine may make you drowsy.",
+    "type": "單字",
+    "category": "居家",
+    "subcategory": "飲食與健康"
+  },
+  {
+    "english": "fall behind",
+    "chinese": "落後",
+    "pos": "",
+    "example": "If you miss class, you will fall behind.",
+    "type": "片語",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "hectic",
+    "chinese": "忙亂的",
+    "pos": "adj.",
+    "example": "Today was a hectic day at work.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "instruction",
+    "chinese": "說明；指示",
+    "pos": "n.",
+    "example": "Read the instructions before you start.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "deal with",
+    "chinese": "處理；應付",
+    "pos": "",
+    "example": "I have to deal with a lot of emails every day.",
+    "type": "片語",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "laboratory",
+    "chinese": "實驗室",
+    "pos": "n.",
+    "example": "She works in a science laboratory.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "qualified",
+    "chinese": "有資格的；合格的",
+    "pos": "adj.",
+    "example": "He is qualified for this job.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "colleague",
+    "chinese": "同事",
+    "pos": "n.",
+    "example": "I had lunch with my colleagues.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "relocate",
+    "chinese": "搬遷；調職",
+    "pos": "v.",
+    "example": "The company will relocate to Taichung.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "system",
+    "chinese": "系統；制度",
+    "pos": "n.",
+    "example": "The new system is easy to use.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "priority",
+    "chinese": "優先事項",
+    "pos": "n.",
+    "example": "My health is my top priority.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "assignment",
+    "chinese": "作業；任務",
+    "pos": "n.",
+    "example": "I have to finish my assignment tonight.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "objective",
+    "chinese": "目標",
+    "pos": "n.",
+    "example": "Our main objective is to save money.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "permission",
+    "chinese": "許可",
+    "pos": "n.",
+    "example": "You need permission to park here.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "competition",
+    "chinese": "競爭；比賽",
+    "pos": "n.",
+    "example": "There is a lot of competition for this job.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "switch off",
+    "chinese": "關掉（電源）",
+    "pos": "",
+    "example": "Please switch off the lights when you leave.",
+    "type": "片語",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "equipment",
+    "chinese": "設備",
+    "pos": "n.",
+    "example": "The gym has new equipment.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "effectively",
+    "chinese": "有效地",
+    "pos": "adv.",
+    "example": "He uses his time effectively.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "maintain",
+    "chinese": "維持；保養",
+    "pos": "v.",
+    "example": "It's important to maintain a healthy weight.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "productive",
+    "chinese": "有生產力的",
+    "pos": "adj.",
+    "example": "I feel more productive in the morning.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "sort out",
+    "chinese": "解決；整理",
+    "pos": "",
+    "example": "Let's sort out this problem together.",
+    "type": "片語",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "apply",
+    "chinese": "申請",
+    "pos": "v.",
+    "example": "I want to apply for a working holiday visa.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "efficient",
+    "chinese": "有效率的",
+    "pos": "adj.",
+    "example": "This new machine is very efficient.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "工作職場"
+  },
+  {
+    "english": "brand ambassador",
+    "chinese": "品牌大使",
+    "pos": "",
+    "example": "She is a brand ambassador for a sports company.",
+    "type": "片語",
+    "category": "工作",
+    "subcategory": "展覽與業務"
+  },
+  {
+    "english": "sales representative",
+    "chinese": "業務代表",
+    "pos": "",
+    "example": "A sales representative called me this morning.",
+    "type": "片語",
+    "category": "工作",
+    "subcategory": "展覽與業務"
+  },
+  {
+    "english": "booth attendant",
+    "chinese": "攤位人員",
+    "pos": "",
+    "example": "The booth attendant gave me a free sample.",
+    "type": "片語",
+    "category": "工作",
+    "subcategory": "展覽與業務"
+  },
+  {
+    "english": "exhibitor",
+    "chinese": "參展商",
+    "pos": "n.",
+    "example": "There are over 200 exhibitors at the fair.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "展覽與業務"
+  },
+  {
+    "english": "represent",
+    "chinese": "代表",
+    "pos": "v.",
+    "example": "He represents our company at the meeting.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "展覽與業務"
+  },
+  {
+    "english": "exhibition",
+    "chinese": "展覽",
+    "pos": "n.",
+    "example": "We went to an art exhibition on Sunday.",
+    "type": "單字",
+    "category": "工作",
+    "subcategory": "展覽與業務"
+  },
+  {
+    "english": "consequence",
+    "chinese": "後果",
+    "pos": "n.",
+    "example": "Think about the consequences before you act.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "misbehave",
+    "chinese": "調皮搗蛋；行為不當",
+    "pos": "v.",
+    "example": "The kids misbehave when they are tired.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "discipline",
+    "chinese": "紀律；管教",
+    "pos": "n.",
+    "example": "Learning a language takes discipline.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "adjustment",
+    "chinese": "調整；適應",
+    "pos": "n.",
+    "example": "Moving to a new country needs some adjustment.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "distraction",
+    "chinese": "使人分心的事",
+    "pos": "n.",
+    "example": "My phone is a big distraction when I study.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "addiction",
+    "chinese": "成癮",
+    "pos": "n.",
+    "example": "He is trying to fight his game addiction.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "peer pressure",
+    "chinese": "同儕壓力",
+    "pos": "",
+    "example": "Many teenagers smoke because of peer pressure.",
+    "type": "片語",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "screen",
+    "chinese": "螢幕",
+    "pos": "n.",
+    "example": "Don't look at the screen for too long.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "generation",
+    "chinese": "世代",
+    "pos": "n.",
+    "example": "The younger generation uses phones every day.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "supervision",
+    "chinese": "監督；看管",
+    "pos": "n.",
+    "example": "Young children need adult supervision.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "independence",
+    "chinese": "獨立",
+    "pos": "n.",
+    "example": "Living alone gives me more independence.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "limitation",
+    "chinese": "限制",
+    "pos": "n.",
+    "example": "Everyone has some limitations.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "influence",
+    "chinese": "影響",
+    "pos": "n.",
+    "example": "My father had a big influence on me.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "morality",
+    "chinese": "道德",
+    "pos": "n.",
+    "example": "The story is about morality and choices.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "self-discipline",
+    "chinese": "自律",
+    "pos": "n.",
+    "example": "Studying alone needs a lot of self-discipline.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "dignity",
+    "chinese": "尊嚴",
+    "pos": "n.",
+    "example": "Everyone should be treated with dignity.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "manipulate",
+    "chinese": "操控",
+    "pos": "v.",
+    "example": "Don't let others manipulate you.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "mindset",
+    "chinese": "心態",
+    "pos": "n.",
+    "example": "A positive mindset helps you learn faster.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "allow",
+    "chinese": "允許",
+    "pos": "v.",
+    "example": "My boss allows me to work from home.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "cultivate",
+    "chinese": "培養；種植",
+    "pos": "v.",
+    "example": "Try to cultivate good habits.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "教養與成長"
+  },
+  {
+    "english": "envy",
+    "chinese": "羨慕；嫉妒",
+    "pos": "n.",
+    "example": "She looked at his new car with envy.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "carelessly",
+    "chinese": "粗心地",
+    "pos": "adv.",
+    "example": "He drove carelessly and hit a wall.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "settled",
+    "chinese": "安頓好的",
+    "pos": "adj.",
+    "example": "I feel settled in my new home now.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "intelligent",
+    "chinese": "聰明的",
+    "pos": "adj.",
+    "example": "Dolphins are very intelligent animals.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "brilliant",
+    "chinese": "傑出的；很棒的",
+    "pos": "adj.",
+    "example": "That's a brilliant idea!",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "talent",
+    "chinese": "天賦；才能",
+    "pos": "n.",
+    "example": "She has a talent for music.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "I have little patience left",
+    "chinese": "我快沒耐心了",
+    "pos": "",
+    "example": "Please hurry up, I have little patience left.",
+    "type": "片語",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "innocent",
+    "chinese": "無辜的；天真的",
+    "pos": "adj.",
+    "example": "The man said he was innocent.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "meaningful",
+    "chinese": "有意義的",
+    "pos": "adj.",
+    "example": "Volunteering is a meaningful experience.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "proud",
+    "chinese": "驕傲的；自豪的",
+    "pos": "adj.",
+    "example": "My parents are proud of me.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "spontaneous",
+    "chinese": "自發的；臨時起意的",
+    "pos": "adj.",
+    "example": "We took a spontaneous trip to the beach.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "fluency",
+    "chinese": "流利度",
+    "pos": "n.",
+    "example": "Practice every day to improve your fluency.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "anticipatory",
+    "chinese": "預期的",
+    "pos": "adj.",
+    "example": "I feel some anticipatory stress before the exam.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "valuable",
+    "chinese": "有價值的；珍貴的",
+    "pos": "adj.",
+    "example": "This is a valuable lesson for me.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "confident",
+    "chinese": "有自信的",
+    "pos": "adj.",
+    "example": "I feel more confident speaking English now.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "ability",
+    "chinese": "能力",
+    "pos": "n.",
+    "example": "She has the ability to learn fast.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "disappointed",
+    "chinese": "失望的",
+    "pos": "adj.",
+    "example": "I was disappointed with the movie.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "inability",
+    "chinese": "無能力",
+    "pos": "n.",
+    "example": "His inability to cook is a problem.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "pretender",
+    "chinese": "假裝者；冒充者",
+    "pos": "n.",
+    "example": "He is not a real fan, just a pretender.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "patience",
+    "chinese": "耐心",
+    "pos": "n.",
+    "example": "Learning English takes patience.",
+    "type": "單字",
+    "category": "個性成長",
+    "subcategory": "個性與情緒"
+  },
+  {
+    "english": "summit",
+    "chinese": "山頂；高峰會",
+    "pos": "n.",
+    "example": "We reached the summit at sunrise.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "休閒活動"
+  },
+  {
+    "english": "memory",
+    "chinese": "回憶；記憶",
+    "pos": "n.",
+    "example": "I have happy memories of that trip.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "休閒活動"
+  },
+  {
+    "english": "tale",
+    "chinese": "故事",
+    "pos": "n.",
+    "example": "My grandma told me an old tale.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "休閒活動"
+  },
+  {
+    "english": "subtitle",
+    "chinese": "字幕",
+    "pos": "n.",
+    "example": "I watch movies with English subtitles.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "休閒活動"
+  },
+  {
+    "english": "lyrics",
+    "chinese": "歌詞",
+    "pos": "n.",
+    "example": "I love the lyrics of this song.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "休閒活動"
+  },
+  {
+    "english": "occasion",
+    "chinese": "場合",
+    "pos": "n.",
+    "example": "This dress is for a special occasion.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "休閒活動"
+  },
+  {
+    "english": "gathering",
+    "chinese": "聚會",
+    "pos": "n.",
+    "example": "We have a family gathering every New Year.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "休閒活動"
+  },
+  {
+    "english": "charity",
+    "chinese": "慈善；慈善機構",
+    "pos": "n.",
+    "example": "She gives money to charity every year.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "休閒活動"
+  },
+  {
+    "english": "event",
+    "chinese": "活動；事件",
+    "pos": "n.",
+    "example": "The event starts at seven.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "休閒活動"
+  },
+  {
+    "english": "concert",
+    "chinese": "演唱會",
+    "pos": "n.",
+    "example": "I went to a concert in Bangkok.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "休閒活動"
+  },
+  {
+    "english": "attend",
+    "chinese": "參加；出席",
+    "pos": "v.",
+    "example": "I will attend the meeting tomorrow.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "休閒活動"
+  },
+  {
+    "english": "activity",
+    "chinese": "活動",
+    "pos": "n.",
+    "example": "Swimming is my favorite activity.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "休閒活動"
+  },
+  {
+    "english": "unexpected",
+    "chinese": "意外的",
+    "pos": "adj.",
+    "example": "We had some unexpected visitors.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "achieve",
+    "chinese": "達成",
+    "pos": "v.",
+    "example": "She worked hard to achieve her goal.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "avoid",
+    "chinese": "避免",
+    "pos": "v.",
+    "example": "Try to avoid fast food.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "major",
+    "chinese": "主要的；重大的",
+    "pos": "adj.",
+    "example": "Rent is my major expense.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "consider",
+    "chinese": "考慮",
+    "pos": "v.",
+    "example": "I'm considering a job in Australia.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "reverse",
+    "chinese": "倒車；反轉",
+    "pos": "v.",
+    "example": "She reversed the car into the parking space.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "against",
+    "chinese": "反對；靠著",
+    "pos": "prep.",
+    "example": "Most people are against the new rule.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "completely",
+    "chinese": "完全地",
+    "pos": "adv.",
+    "example": "I completely forgot about the meeting.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "probably",
+    "chinese": "大概；可能",
+    "pos": "adv.",
+    "example": "It will probably rain tomorrow.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "huge",
+    "chinese": "巨大的",
+    "pos": "adj.",
+    "example": "They live in a huge house.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "anti",
+    "chinese": "反對",
+    "pos": "prep.",
+    "example": "He is anti smoking.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "capital",
+    "chinese": "首都",
+    "pos": "n.",
+    "example": "Taipei is the capital of Taiwan.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "opinion",
+    "chinese": "意見；看法",
+    "pos": "n.",
+    "example": "What's your opinion about this?",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "possession",
+    "chinese": "擁有物；財產",
+    "pos": "n.",
+    "example": "He lost all his possessions in the fire.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "similarity",
+    "chinese": "相似之處",
+    "pos": "n.",
+    "example": "There are many similarities between the two cities.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "crop",
+    "chinese": "農作物",
+    "pos": "n.",
+    "example": "Rice is the main crop in this area.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "possibility",
+    "chinese": "可能性",
+    "pos": "n.",
+    "example": "There is a possibility of rain today.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "increase",
+    "chinese": "增加",
+    "pos": "v.",
+    "example": "Prices increase every year.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "include",
+    "chinese": "包含",
+    "pos": "v.",
+    "example": "The price includes breakfast.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "purpose",
+    "chinese": "目的",
+    "pos": "n.",
+    "example": "What is the purpose of your visit?",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  },
+  {
+    "english": "disappear",
+    "chinese": "消失",
+    "pos": "v.",
+    "example": "My cat disappeared for two days.",
+    "type": "單字",
+    "category": "日常",
+    "subcategory": "常用基礎字"
+  }
+]

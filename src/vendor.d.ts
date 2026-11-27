@@ -9,3 +9,9 @@ declare module 'hyphenation.en-us' {
   const patterns: unknown
   export default patterns
 }
+
+// 雲端單字本（Supabase）的設定：放在 Vercel 的 Environment Variables，或本機的 .env.local
+interface ImportMetaEnv {
+  readonly VITE_SUPABASE_URL?: string
+  readonly VITE_SUPABASE_ANON_KEY?: string
+}
