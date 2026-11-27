@@ -13,6 +13,10 @@ import Import from './pages/Import'
 import ImportPreview from './pages/ImportPreview'
 import Review from './pages/Review'
 import Settings from './pages/Settings'
+import { startDict } from './data/entry'
+
+// 一打開 App 就在背景載入離線字典
+startDict()
 
 export default function App() {
   return (

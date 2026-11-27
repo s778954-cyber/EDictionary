@@ -1,0 +1,199 @@
+// 離線字典：讀 public/dict/words.tsv（ECDICT 精簡版）和 wordnet.tsv（同反義詞、衍生詞）。
+// 第一次打開會下載一次，之後由 PWA 存在手機裡，沒網路也能查。
+import Hypher from 'hypher'
+import english from 'hyphenation.en-us'
+
+export type FormKey =
+  | 'formComp' | 'formSup' | 'formNoun' | 'formAdv' | 'formAdj' | 'formVerb'
+  | 'formPlural' | 'formThird' | 'formPast' | 'formPastPart' | 'formIng'
+export type Form = { k: FormKey; v: string }
+export type ZhGroup = { pos: string; text: string }
+
+export type DictEntry = {
+  text: string
+  type: 'word' | 'phrase'
+  zh: ZhGroup[]
+  en: string
+  exchange: string
+  rank: number
+}
+
+export type WordnetInfo = { syn: string[]; ant: string[]; forms: Form[] }
+
+let words: DictEntry[] = []
+let byText = new Map<string, DictEntry>()
+let lemmaOf = new Map<string, string>() // ran → run
+let loading: Promise<void> | null = null
+
+const url = (f: string) => `${import.meta.env.BASE_URL}dict/${f}`
+
+/** 載入字典（只會真的下載一次） */
+export function loadDict() {
+  loading ??= fetch(url('words.tsv'))
+    .then((r) => {
+      if (!r.ok) throw new Error(String(r.status))
+      return r.text()
+    })
+    .then((txt) => {
+      const list: DictEntry[] = []
+      const map = new Map<string, DictEntry>()
+      const lem = new Map<string, string>()
+      for (const line of txt.split('\n')) {
+        if (!line) continue
+        const [text, t, zh, en, exchange, rank] = line.split('\t')
+        const e: DictEntry = {
+          text,
+          type: t === 'p' ? 'phrase' : 'word',
+          zh: zh.split('¦').map((g) => {
+            const i = g.indexOf('|')
+            return { pos: g.slice(0, i), text: g.slice(i + 1) }
+          }),
+          en: en.split('¦')[0] ?? '',
+          exchange,
+          rank: Number(rank) || 99999,
+        }
+        list.push(e)
+        map.set(text, e)
+        if (exchange) for (const part of exchange.split('/')) {
+          const v = part.slice(2)
+          if (v && v !== text && !lem.has(v)) lem.set(v, text)
+        }
+      }
+      words = list
+      byText = map
+      lemmaOf = lem
+    })
+    .catch((err) => {
+      loading = null
+      throw err
+    })
+  return loading
+}
+export const dictReady = () => words.length > 0
+
+export const lookup = (text: string) => byText.get(norm(text))
+export const lemma = (text: string) => lemmaOf.get(norm(text))
+export const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ')
+
+/** 中文顯示：每個詞性一行，例如「adj. 有信心的；有把握的」 */
+export const zhText = (zh: ZhGroup[]) => zh.map((g) => g.text).join('；')
+export const mainPos = (zh: ZhGroup[]) => zh.find((g) => g.pos)?.pos ?? ''
+
+const isZh = (s: string) => /[㐀-鿿]/.test(s)
+
+/**
+ * 搜尋：英文找「完全相同 → 原形（ran→run）→ 開頭相同 → 含這個字的片語」；
+ * 中文找釋義裡的短詞（「自信」→ confident），完全相同的排前面，再依常用程度排。
+ */
+export function searchDict(q: string, limit = 40): DictEntry[] {
+  const s = norm(q)
+  if (!s || !words.length) return []
+  if (isZh(s)) {
+    const scored: { e: DictEntry; score: number }[] = []
+    for (const e of words) {
+      let best = 9
+      for (const g of e.zh) {
+        if (!g.text.includes(s)) continue
+        for (const sense of g.text.split('；')) {
+          const clean = sense.replace(/[（(][^）)]*[）)]/g, '').replace(/的$/, '')
+          const sc = sense === s || clean === s ? 0 : sense.startsWith(s) ? 1 : sense.includes(s) ? 2 : 9
+          if (sc < best) best = sc
+        }
+      }
+      if (best < 9) scored.push({ e, score: best + (e.type === 'phrase' ? 0.5 : 0) })
+    }
+    scored.sort((a, b) => a.score - b.score || a.e.rank - b.e.rank)
+    return scored.slice(0, limit).map((x) => x.e)
+  }
+  const out: DictEntry[] = []
+  const seen = new Set<string>()
+  const add = (e?: DictEntry) => {
+    if (e && !seen.has(e.text)) { seen.add(e.text); out.push(e) }
+  }
+  add(byText.get(s))
+  const l = lemmaOf.get(s)
+  if (l) add(byText.get(l))
+  const prefix: DictEntry[] = []
+  const inPhrase: DictEntry[] = []
+  const token = new RegExp(`(^| )${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( |$)`)
+  for (const e of words) {
+    if (seen.has(e.text)) continue
+    if (e.text.startsWith(s)) prefix.push(e)
+    else if (e.type === 'phrase' && token.test(e.text)) inPhrase.push(e)
+  }
+  // 單字和片語各自依常用程度排；開頭相同的單字先，再來片語
+  const byRank = (a: DictEntry, b: DictEntry) => a.rank - b.rank || a.text.length - b.text.length
+  prefix.sort((a, b) => (a.type === b.type ? byRank(a, b) : a.type === 'word' ? -1 : 1))
+  inPhrase.sort(byRank)
+  for (const e of [...prefix.slice(0, 25), ...inPhrase]) add(e)
+  return out.slice(0, limit)
+}
+
+// ── 詞形變化 ──
+const EXCHANGE: Record<string, FormKey> = { r: 'formComp', t: 'formSup', s: 'formPlural', '3': 'formThird', p: 'formPast', d: 'formPastPart', i: 'formIng' }
+const ORDER: FormKey[] = ['formComp', 'formSup', 'formPlural', 'formThird', 'formPast', 'formPastPart', 'formIng', 'formNoun', 'formVerb', 'formAdj', 'formAdv']
+export function exchangeForms(exchange: string): Form[] {
+  const out: Form[] = []
+  for (const part of exchange.split('/')) {
+    const k = EXCHANGE[part[0]]
+    const v = part.slice(2)
+    if (k && v && !out.some((f) => f.k === k)) out.push({ k, v })
+  }
+  return out
+}
+export const sortForms = (f: Form[]) => [...f].sort((a, b) => ORDER.indexOf(a.k) - ORDER.indexOf(b.k))
+
+/** 片語的變化：把第一個字（動詞）換成它的變化形，例如 run out of → ran out of */
+export function phraseForms(text: string): Form[] {
+  const [head, ...rest] = text.split(' ')
+  const e = byText.get(head)
+  if (!e || !rest.length) return []
+  return exchangeForms(e.exchange)
+    .filter((f) => f.k === 'formThird' || f.k === 'formPast' || f.k === 'formIng')
+    .map((f) => ({ k: f.k, v: [f.v, ...rest].join(' ') }))
+}
+/** 片語第一個字是動詞 → 動詞片語 */
+export function isVerbPhrase(text: string) {
+  const head = byText.get(text.split(' ')[0])
+  return !!head && head.zh.some((g) => g.pos === 'v.')
+}
+
+// ── WordNet（同反義詞、衍生詞），進入詳情頁才載入 ──
+let wn: Map<string, WordnetInfo> | null = null
+let wnLoading: Promise<Map<string, WordnetInfo>> | null = null
+const WN_FORM: Record<string, FormKey> = { n: 'formNoun', v: 'formVerb', adj: 'formAdj', adv: 'formAdv' }
+export function loadWordnet() {
+  wnLoading ??= fetch(url('wordnet.tsv'))
+    .then((r) => r.text())
+    .then((txt) => {
+      const m = new Map<string, WordnetInfo>()
+      for (const line of txt.split('\n')) {
+        if (!line) continue
+        const [w, syn, ant, forms] = line.split('\t')
+        m.set(w, {
+          syn: syn ? syn.split(',') : [],
+          ant: ant ? ant.split(',') : [],
+          forms: forms
+            ? forms.split(',').map((x) => {
+                const [k, v] = x.split(':')
+                return { k: WN_FORM[k], v }
+              }).filter((f) => f.k)
+            : [],
+        })
+      }
+      wn = m
+      return m
+    })
+    .catch((err) => {
+      wnLoading = null
+      throw err
+    })
+  return wnLoading
+}
+export const wordnet = (text: string) => wn?.get(norm(text))
+
+// ── 拆音節（Hypher，近似結果） ──
+const hypher = new Hypher(english)
+export function syllables(word: string): string[] {
+  return word.split('-').flatMap((part) => (part ? hypher.hyphenate(part) : []))
+}

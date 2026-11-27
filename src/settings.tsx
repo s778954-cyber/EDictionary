@@ -1,8 +1,9 @@
 // 設定（介面語言、外觀、字體大小）。改了立刻套用到整個 App。
-// 階段 0 先存在瀏覽器的 localStorage；階段 2 會改存進 IndexedDB（Dexie）。
+// 存在本機資料庫（IndexedDB）；另外在 localStorage 留一份，讓 App 一打開就用對的外觀，不會閃一下。
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import zh, { type Messages } from './i18n/zh'
 import en from './i18n/en'
+import { db } from './data/db'
 
 export type Lang = 'zh' | 'en'
 export type ThemePref = 'system' | 'dark' | 'light'
@@ -32,6 +33,13 @@ const SettingsContext = createContext<Ctx | null>(null)
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [s, setS] = useState<Settings>(load)
 
+  // 以資料庫裡的設定為準（localStorage 被清掉時也找得回來）
+  useEffect(() => {
+    db.settings.get('prefs').then((r) => {
+      if (r?.value) setS((prev) => ({ ...prev, ...(r.value as Partial<Settings>) }))
+    }, () => {})
+  }, [])
+
   const set = useCallback((patch: Partial<Settings>) => {
     setS((prev) => {
       const next = { ...prev, ...patch }
@@ -40,6 +48,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       } catch {
         /* 存不了也沒關係，這次開著時仍有效 */
       }
+      db.settings.put({ key: 'prefs', value: next }).catch(() => {})
       return next
     })
   }, [])

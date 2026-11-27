@@ -1,0 +1,99 @@
+// 從下方滑出的「選單字本」面板：可多選，也可以直接新增一本。
+// 草圖裡沒有這個畫面，沿用匯入預覽的勾選樣式。
+import { useState } from 'react'
+import { useSettings } from '../settings'
+import { useBooks } from '../data/books'
+import { createBook } from '../data/db'
+import { bookName } from '../helpers'
+import { IconCheck, IconPlus } from './Icons'
+
+export function BookPicker({
+  initial,
+  title,
+  hideInbox,
+  onClose,
+  onSave,
+}: {
+  initial: string[]
+  title?: string
+  hideInbox?: boolean
+  onClose: () => void
+  onSave: (bookIds: string[]) => void
+}) {
+  const { t, lang } = useSettings()
+  const books = useBooks().filter((b) => !(hideInbox && b.kind === 'inbox'))
+  const [sel, setSel] = useState<string[]>(initial)
+  const [name, setName] = useState('')
+  const toggle = (id: string) => setSel(sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id])
+
+  const add = async () => {
+    const n = name.trim()
+    if (!n) return
+    const id = await createBook(n)
+    setSel([...sel, id])
+    setName('')
+  }
+
+  return (
+    <div className="sheet-bg" role="presentation" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={title ?? t('pickBooks')} onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-grip" aria-hidden="true" />
+        <h2 className="h1-sm" style={{ fontSize: '1.125rem' }}>{title ?? t('pickBooks')}</h2>
+        <div className="list sheet-list">
+          {books.map((b) => {
+            const on = sel.includes(b.id)
+            return (
+              <button key={b.id} type="button" className="list-row" style={{ gap: 14, padding: '10px 0', minHeight: 52 }} aria-pressed={on} onClick={() => toggle(b.id)}>
+                <span className={on ? 'checkbox on' : 'checkbox'}>{on && <IconCheck size={18} />}</span>
+                <span className="grow" style={{ fontSize: '1rem' }}>{bookName(b, lang)}</span>
+                {b.kind === 'inbox' && <span className="tg muted">{t('inboxLabel')}</span>}
+              </button>
+            )
+          })}
+        </div>
+        <form
+          className="row-h"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void add()
+          }}
+        >
+          <label htmlFor="newbook" className="vh">{t('newBookName')}</label>
+          <input id="newbook" className="field grow" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('newBookName')} autoComplete="off" />
+          <button type="submit" className="btn-ghost" disabled={!name.trim()}>
+            <IconPlus size={18} />
+            {t('newBook')}
+          </button>
+        </form>
+        <button type="button" className="btn-big" onClick={() => onSave(sel)}>{t('done')}</button>
+      </div>
+    </div>
+  )
+}
+
+/** 輸入單字本名稱（新增、改名用） */
+export function NameSheet({ title, initial = '', onClose, onSave }: { title: string; initial?: string; onClose: () => void; onSave: (name: string) => void }) {
+  const { t } = useSettings()
+  const [name, setName] = useState(initial)
+  return (
+    <div className="sheet-bg" role="presentation" onClick={onClose}>
+      <form
+        className="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (name.trim()) onSave(name.trim())
+        }}
+      >
+        <div className="sheet-grip" aria-hidden="true" />
+        <h2 className="h1-sm" style={{ fontSize: '1.125rem' }}>{title}</h2>
+        <label htmlFor="bookname" className="vh">{t('newBookName')}</label>
+        <input id="bookname" className="field" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={t('newBookName')} autoComplete="off" />
+        <button type="submit" className="btn-big" disabled={!name.trim()}>{t('save')}</button>
+      </form>
+    </div>
+  )
+}

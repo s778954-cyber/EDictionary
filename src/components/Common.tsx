@@ -2,8 +2,8 @@
 import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useSettings } from '../settings'
-import { useToast } from './Toast'
-import { IconBack, IconClose, IconEye, IconEyeOff, IconSpeaker } from './Icons'
+import { IconBack, IconClose, IconEye, IconEyeOff, IconSpeaker, IconSpeakerSm } from './Icons'
+import { speak } from '../data/speak'
 
 /** 左上角返回鍵：有上一頁就回上一頁，沒有就回 fallback。 */
 export function BackButton({ fallback, close }: { fallback: string; close?: boolean }) {
@@ -50,13 +50,20 @@ export function Syllables({ parts }: { parts: string[] }) {
   )
 }
 
-/** 單字旁的小喇叭（階段 0 不出聲，只提示） */
-export function Speaker() {
+/** 單字旁的小喇叭：有存音檔就播音檔，沒有就用手機內建美式語音 */
+export function Speaker({ text, audio, className = 'speaker', size = 20 }: { text: string; audio?: Blob; className?: string; size?: number }) {
   const { t } = useSettings()
-  const toast = useToast()
   return (
-    <button type="button" className="speaker" aria-label={t('play')} onClick={() => toast(t('comingSoon'))}>
-      <IconSpeaker size={20} />
+    <button
+      type="button"
+      className={className}
+      aria-label={t('play')}
+      onClick={(e) => {
+        e.stopPropagation()
+        speak(text, audio)
+      }}
+    >
+      {className === 'row-speaker' ? <IconSpeakerSm size={size} /> : <IconSpeaker size={size} />}
     </button>
   )
 }
@@ -92,11 +99,11 @@ export function EyeToggle({ show, onToggle }: { show: boolean; onToggle: () => v
 }
 
 /**
- * 我的例句 + 「檢查」按鈕。
- * 按了才檢查：文法檢查之後會用 LanguageTool（有次數限制、禁止自動送出，所以一定要手動按）。
- * 階段 0 文法結果是假的；「有沒有用到目標字」是真的比對（含變化形）。
+ * 我的例句 + 「檢查例句」按鈕。打完字（離開輸入框）就自動存在手機裡。
+ * 按了才檢查：文法檢查之後（階段 3）會用 LanguageTool（有次數限制、禁止自動送出，所以一定要手動按）。
+ * 現在文法結果還是示意；「有沒有用到目標字」是真的比對（含變化形）。
  */
-export function MySentence({ initial, targets, phrase }: { initial: string; targets: string[]; phrase?: boolean }) {
+export function MySentence({ initial, targets, phrase, onSave }: { initial: string; targets: string[]; phrase?: boolean; onSave: (text: string) => void }) {
   const { t } = useSettings()
   const [text, setText] = useState(initial)
   const [checked, setChecked] = useState(false)
@@ -105,7 +112,17 @@ export function MySentence({ initial, targets, phrase }: { initial: string; targ
   return (
     <div className="stack">
       <label htmlFor="mine" className="lab">{t('mine')}</label>
-      <textarea id="mine" className="mine" value={text} onChange={(e) => { setText(e.target.value); setChecked(false) }} />
+      <textarea
+        id="mine"
+        className="mine"
+        value={text}
+        placeholder={t('minePlaceholder')}
+        onChange={(e) => {
+          setText(e.target.value)
+          setChecked(false)
+        }}
+        onBlur={() => text !== initial && onSave(text.trim())}
+      />
       {!checked ? (
         <button type="button" className="check-btn" disabled={!text.trim()} onClick={() => setChecked(true)}>
           {t('checkSentence')}
@@ -117,6 +134,78 @@ export function MySentence({ initial, targets, phrase }: { initial: string; targ
             {used ? t(phrase ? 'chkPhrase' : 'chkWord', { word: used }) : t(phrase ? 'chkPhraseMissing' : 'chkWordMissing', { word: targets[0] })}
           </div>
         </div>
+      )}
+    </div>
+  )
+}
+
+/** 「+ 新增例句」：點了變成輸入框，按儲存就加進例句清單 */
+export function AddExample({ onAdd }: { onAdd: (text: string) => void }) {
+  const { t } = useSettings()
+  const [open, setOpen] = useState(false)
+  const [text, setText] = useState('')
+  if (!open)
+    return (
+      <button type="button" className="add-ex" onClick={() => setOpen(true)}>
+        {t('addExample')}
+      </button>
+    )
+  return (
+    <form
+      className="stack g8"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!text.trim()) return
+        onAdd(text)
+        setText('')
+        setOpen(false)
+      }}
+    >
+      <label htmlFor="newex" className="vh">{t('addExample')}</label>
+      <textarea id="newex" className="mine" autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder={t('examplePlaceholder')} />
+      <div className="row-h" style={{ justifyContent: 'flex-end' }}>
+        <button type="button" className="check-btn" onClick={() => setOpen(false)}>{t('cancel')}</button>
+        <button type="submit" className="btn-primary sm" disabled={!text.trim()}>{t('save')}</button>
+      </div>
+    </form>
+  )
+}
+
+/** 中文釋義可以自己改（例如 to go 的「外帶」字典裡沒有） */
+export function EditableZh({ value, onSave, onCancel }: { value: string; onSave: (v: string) => void; onCancel: () => void }) {
+  const { t } = useSettings()
+  const [text, setText] = useState(value)
+  return (
+    <form
+      className="stack g8"
+      onSubmit={(e) => {
+        e.preventDefault()
+        onSave(text.trim())
+      }}
+    >
+      <label htmlFor="zhedit" className="vh">{t('editZh')}</label>
+      <textarea id="zhedit" className="mine" autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder={t('zhPlaceholder')} />
+      <div className="row-h" style={{ justifyContent: 'flex-end' }}>
+        <button type="button" className="check-btn" onClick={onCancel}>{t('cancel')}</button>
+        <button type="submit" className="btn-primary sm">{t('save')}</button>
+      </div>
+    </form>
+  )
+}
+
+/** 字典還在載入／載入失敗時的提示 */
+export function DictStatus({ status, onRetry }: { status: string; onRetry: () => void }) {
+  const { t } = useSettings()
+  if (status === 'ready') return null
+  return (
+    <div className="hint" role="status">
+      {status === 'error' ? (
+        <>
+          {t('dictError')}{' '}
+          <button type="button" className="link-btn" onClick={onRetry}>{t('retry')}</button>
+        </>
+      ) : (
+        t('dictLoading')
       )}
     </div>
   )

@@ -1,16 +1,43 @@
-// 8 匯入：Excel／Word、PDF／貼上（階段 0 點了都先到預覽畫面）
-import { Link } from 'react-router-dom'
+// 8 匯入：Excel 在階段 2 可以用；Word、PDF、貼上文字在階段 3。
+import { useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { BackButton } from '../components/Common'
 import { IconClipboard, IconDoc, IconNext, IconTable } from '../components/Icons'
+import { useToast } from '../components/Toast'
 import { useSettings } from '../settings'
+import { readImportFile, setPending } from '../data/importFile'
 
 export default function Import() {
   const { t } = useSettings()
+  const toast = useToast()
+  const nav = useNavigate()
+  const file = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+
+  const onFile = async (f?: File) => {
+    if (!f) return
+    setBusy(true)
+    try {
+      const rows = await readImportFile(f)
+      if (!rows.length) {
+        toast(t('importEmpty'))
+        return
+      }
+      setPending({ name: f.name, rows })
+      nav('/import/preview')
+    } catch {
+      toast(t('importFailed'))
+    } finally {
+      setBusy(false)
+      if (file.current) file.current.value = ''
+    }
+  }
+
   const ways = [
-    { Icon: IconTable, title: t('importExcel'), sub: t('importExcelSub'), note: t('importExcelNote') },
-    { Icon: IconDoc, title: t('importDoc'), sub: t('importDocSub'), note: t('importDocNote') },
-    { Icon: IconClipboard, title: t('importPaste'), sub: t('importPasteSub'), note: t('importPasteNote') },
+    { Icon: IconTable, title: t('importExcel'), sub: t('importExcelSub'), note: t('importExcelNote'), go: () => file.current?.click() },
+    { Icon: IconDoc, title: t('importDoc'), sub: t('importDocSub'), note: t('importDocNote'), go: () => toast(t('comingSoon')) },
+    { Icon: IconClipboard, title: t('importPaste'), sub: t('importPasteSub'), note: t('importPasteNote'), go: () => toast(t('comingSoon')) },
   ]
   return (
     <Page tab="books" className="g16">
@@ -19,8 +46,9 @@ export default function Import() {
         <h1 className="h1-sm">{t('importTitle')}</h1>
       </div>
       <p className="intro" style={{ margin: 0 }}>{t('importIntro')}</p>
-      {ways.map(({ Icon, title, sub, note }) => (
-        <Link key={title} to="/import/preview" className="card col">
+      <input ref={file} type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" className="vh" tabIndex={-1} aria-hidden="true" onChange={(e) => onFile(e.target.files?.[0])} />
+      {ways.map(({ Icon, title, sub, note, go }) => (
+        <button key={title} type="button" className="card col" disabled={busy} onClick={go}>
           <div className="row-h" style={{ gap: 12 }}>
             <div className="ico-box"><Icon /></div>
             <div className="grow stack" style={{ gap: 2 }}>
@@ -30,8 +58,9 @@ export default function Import() {
             <span className="chev"><IconNext /></span>
           </div>
           <span className="sub">{note}</span>
-        </Link>
+        </button>
       ))}
+      {busy && <p className="hint" role="status">{t('importReading')}</p>}
       <div className="push stack g8">
         <span className="lab">{t('saveTo')}</span>
         <div className="card">

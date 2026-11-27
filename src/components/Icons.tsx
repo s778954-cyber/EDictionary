@@ -1,5 +1,5 @@
 // 線條圖示（照草圖的 SVG 路徑）。顏色跟著文字色（currentColor）。
-import type { BookIcon } from '../data/mock'
+import type { BookIcon } from '../data/db'
 
 type P = { size?: number; className?: string }
 const svg = (d: React.ReactNode) =>

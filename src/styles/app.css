@@ -273,3 +273,35 @@ h1, h2 { margin: 0; }
 /* ── 提示訊息 ── */
 .toast-wrap { position: fixed; left: 0; right: 0; bottom: calc(92px + env(safe-area-inset-bottom)); display: flex; justify-content: center; pointer-events: none; z-index: 10; padding: 0 20px; }
 .toast { max-width: 420px; padding: 12px 16px; border-radius: 12px; background: var(--panel); border: 1px solid rgba(var(--accent-rgb), 0.5); color: var(--text); font-size: 0.875rem; line-height: 1.5; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
+
+/* ── 階段 2 新增 ── */
+/* 文字按鈕（修改中文、改名稱、刪除） */
+.link-btn { min-height: 36px; padding: 0 4px; font-size: 0.8125rem; color: var(--accent); }
+.link-btn.danger { color: var(--text-3); }
+button:disabled { opacity: 0.45; cursor: default; }
+/* 輸入框 */
+.field {
+  min-height: 48px; padding: 0 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line);
+  color: var(--text); font: inherit; font-size: 16px; min-width: 0;
+}
+.field:focus { border-color: rgba(var(--accent-rgb), 0.6); outline: 0; }
+/* 從下方滑出的面板（選單字本、新增單字本） */
+.sheet-bg { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, 0.55); display: flex; align-items: flex-end; justify-content: center; }
+.sheet {
+  width: 100%; max-width: 520px; max-height: 85dvh; display: flex; flex-direction: column; gap: 14px;
+  padding: 10px 20px calc(20px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0;
+  background: var(--nav-bg); border-top: 1px solid rgba(var(--accent-rgb), 0.35);
+  animation: sheet-up 0.18s ease-out;
+}
+.sheet-grip { width: 40px; height: 4px; border-radius: 2px; background: var(--line-dash); align-self: center; }
+.sheet-list { overflow-y: auto; min-height: 0; }
+@keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+/* 待整理每一條的「分類」 */
+.sort-btn { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(var(--accent-rgb), 0.5); color: var(--accent); font-size: 0.875rem; flex: none; }
+/* 例句：右上角可刪 */
+.example-row { display: flex; align-items: flex-start; gap: 6px; }
+.ex-del { width: 36px; height: 36px; margin: -8px -10px -8px 0; display: flex; align-items: center; justify-content: center; color: var(--text-3); flex: none; }
+/* 閃卡：喇叭放在卡片右上角（不能放在可點的卡片裡面） */
+.fcard-wrap { position: relative; flex: 1; display: flex; }
+.fcard-speaker { position: absolute; top: 16px; right: 16px; }

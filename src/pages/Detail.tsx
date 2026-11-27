@@ -1,26 +1,85 @@
 // 3 單字詳情：右上角中／EN 切換（切整個 App）、可隱藏中文。
-import { Navigate, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { Page } from '../components/Page'
-import { BackButton, EyeToggle, Highlight, LangToggle, MySentence, Speaker, Syllables } from '../components/Common'
-import { IconBook, IconPlus } from '../components/Icons'
+import { AddExample, BackButton, EditableZh, EyeToggle, Highlight, LangToggle, MySentence, Speaker, Syllables } from '../components/Common'
+import { BookPicker } from '../components/BookPicker'
+import { IconBook, IconClose, IconPlus } from '../components/Icons'
 import { useToast } from '../components/Toast'
 import { useSettings } from '../settings'
-import { getBook, getEntry, type Book } from '../data/mock'
+import { addExample, deleteExample, ensureEntry, pushRecent, updateEntry, type Book } from '../data/db'
+import { useBooks } from '../data/books'
+import { entryPath, recFromView, saveToBooks, useEntry, useOnlineExamples, type EntryView } from '../data/entry'
 import { bookName, useShowZh } from '../helpers'
+
+/** 詳情頁共用：開頁記到「最近搜尋」、存例句、改中文、選單字本 */
+export function useDetail(id: string) {
+  const data = useEntry(id)
+  const { view } = data
+  const toast = useToast()
+  const { t } = useSettings()
+  const [params, setParams] = useSearchParams()
+  const [editing, setEditing] = useState(params.get('edit') === '1')
+  const [picking, setPicking] = useState(false)
+  const online = useOnlineExamples(view, data.examples)
+  const text = view?.text
+  const type = view?.type
+  useEffect(() => {
+    if (text && type) void pushRecent({ text, type })
+  }, [text, type])
+
+  const ensure = async (v: EntryView) => ensureEntry(v.id, () => recFromView(v))
+  return {
+    ...data,
+    online,
+    editing,
+    setEditing: (on: boolean) => {
+      setEditing(on)
+      if (!on && params.get('edit')) setParams({}, { replace: true })
+    },
+    picking,
+    setPicking,
+    saveZh: async (zh: string) => {
+      if (!view) return
+      await ensure(view)
+      await updateEntry(view.id, { zh, zhEdited: true })
+      setEditing(false)
+      if (params.get('edit')) setParams({}, { replace: true })
+    },
+    saveMine: async (mine: string) => {
+      if (!view) return
+      await ensure(view)
+      await updateEntry(view.id, { mine })
+    },
+    addEx: async (ex: string) => {
+      if (!view) return
+      await ensure(view)
+      await addExample(view.id, ex, 'mine')
+    },
+    saveBooks: async (ids: string[]) => {
+      if (!view) return
+      await saveToBooks(view, ids)
+      setPicking(false)
+      toast(ids.length ? t('savedToBooks', { n: ids.length }) : t('removedFromBooks'))
+    },
+  }
+}
 
 export default function Detail() {
   const { id = '' } = useParams()
   const { t, lang } = useSettings()
-  const toast = useToast()
   const [showZh, toggleZh] = useShowZh(lang)
-  const e = getEntry(id)
-  if (!e) return <Navigate to="/" replace />
-  if (e.type === 'phrase') return <Navigate to={`/phrase/${e.id}`} replace />
+  const d = useDetail(id)
+  const books = useBooks()
+  const e = d.view
+  if (d.loading) return <Page tab="search">{null}</Page>
+  if (!e) return <Navigate to={`/search?q=${encodeURIComponent(id)}`} replace />
+  if (e.type === 'phrase') return <Navigate to={entryPath(e)} replace />
 
   const en = lang === 'en'
-  const zhText = showZh ? e.zh : t('stars')
-  const ex = e.examples?.[0]
-  const inBooks = e.bookIds.map(getBook).filter((b): b is Book => !!b)
+  const zhText = showZh ? e.zh || t('noZh') : t('stars')
+  const inBooks = d.bookIds.map((b) => books.find((x) => x.id === b)).filter((b): b is Book => !!b)
+  const targets = [e.text, ...e.forms.map((f) => f.v)]
 
   return (
     <Page tab="search">
@@ -29,7 +88,7 @@ export default function Detail() {
         <EyeToggle show={showZh} onToggle={toggleZh} />
         <LangToggle />
         {inBooks.length === 0 && (
-          <button type="button" className="btn-primary" onClick={() => toast(t('comingSoon'))}>
+          <button type="button" className="btn-primary" onClick={() => d.setPicking(true)}>
             <IconPlus size={18} />
             {t('add')}
           </button>
@@ -44,28 +103,33 @@ export default function Detail() {
         </div>
         <div className="row-h" style={{ gap: 12 }}>
           <h1 className="word-h1">{e.text}</h1>
-          <Speaker />
+          <Speaker text={e.text} audio={e.rec?.audio} />
         </div>
-        {e.syllables && <Syllables parts={e.syllables} />}
+        {e.syllables.length > 1 && <Syllables parts={e.syllables} />}
         {inBooks.length > 0 && (
-          <span className="in-books">
+          <button type="button" className="in-books" onClick={() => d.setPicking(true)}>
             <IconBook size={14} />
             {inBooks.map((b) => bookName(b, lang)).join(' · ')}
-          </span>
+          </button>
         )}
       </div>
 
       <div className="stack">
         <div className="row-h" style={{ justifyContent: 'space-between' }}>
           <span className="lab">{t('meaningWord')}</span>
+          {!d.editing && <button type="button" className="link-btn" onClick={() => d.setEditing(true)}>{t('editZh')}</button>}
         </div>
-        <div className="panel stack">
-          <div className="meaning-1">{en ? e.en : zhText}</div>
-          <div className="meaning-2">{en ? t('zhPrefix') + zhText : e.en}</div>
-        </div>
+        {d.editing ? (
+          <EditableZh value={e.zh} onSave={d.saveZh} onCancel={() => d.setEditing(false)} />
+        ) : (
+          <div className="panel stack">
+            <div className="meaning-1">{en ? e.en || zhText : zhText}</div>
+            {!!e.en && <div className="meaning-2">{en ? t('zhPrefix') + zhText : e.en}</div>}
+          </div>
+        )}
       </div>
 
-      {e.forms && (
+      {e.forms.length > 0 && (
         <div className="stack g4">
           <span className="lab">{t('forms')}</span>
           <div>
@@ -79,33 +143,74 @@ export default function Detail() {
         </div>
       )}
 
-      {ex && (
-        <div className="stack">
-          <span className="lab">{t('example')}</span>
-          <div className="panel example">
-            <Highlight text={ex.text} hl={ex.hl} />
-          </div>
-        </div>
-      )}
+      <div className="stack">
+        <span className="lab">{t('example')}</span>
+        <ExampleList examples={d.examples} online={d.online} targets={targets} onDelete={deleteExample} />
+        <AddExample onAdd={d.addEx} />
+      </div>
 
-      {(e.syn || e.ant) && (
+      {(e.syn.length > 0 || e.ant.length > 0) && (
         <div className="two-col">
-          {e.syn && (
+          {e.syn.length > 0 && (
             <div className="stack">
               <span className="lab">{t('syn')}</span>
-              <div className="wrap">{e.syn.map((s) => <span key={s} className="chip mono">{s}</span>)}</div>
+              <div className="wrap">{e.syn.map((s) => <Link key={s} to={`/word/${encodeURIComponent(s)}`} className="chip mono">{s}</Link>)}</div>
             </div>
           )}
-          {e.ant && (
+          {e.ant.length > 0 && (
             <div className="stack">
               <span className="lab">{t('ant')}</span>
-              <div className="wrap">{e.ant.map((s) => <span key={s} className="chip mono">{s}</span>)}</div>
+              <div className="wrap">{e.ant.map((s) => <Link key={s} to={`/word/${encodeURIComponent(s)}`} className="chip mono">{s}</Link>)}</div>
             </div>
           )}
         </div>
       )}
 
-      <MySentence key={e.id} initial={e.mine ?? ''} targets={[e.text, ...(e.forms?.map((f) => f.v) ?? [])]} />
+      <MySentence key={e.id} initial={e.rec?.mine ?? ''} targets={targets} onSave={d.saveMine} />
+
+      {d.picking && <BookPicker initial={d.bookIds} onClose={() => d.setPicking(false)} onSave={d.saveBooks} />}
     </Page>
+  )
+}
+
+/** 例句清單：自己寫的、匯入的可以刪；連網抓的也可以刪 */
+export function ExampleList({
+  examples,
+  online,
+  targets,
+  onDelete,
+  bookLabel,
+}: {
+  examples: { id?: number; text: string; bookId?: string }[]
+  online: string[]
+  targets: string[]
+  onDelete: (id: number) => void
+  bookLabel?: (bookId?: string) => string | undefined
+}) {
+  const { t } = useSettings()
+  const list = [...examples, ...online.map((text) => ({ text, id: undefined, bookId: undefined }))]
+  if (!list.length) return <p className="hint" style={{ margin: 0 }}>{t('noExamples')}</p>
+  const hl = (s: string) => targets.find((w) => s.toLowerCase().includes(w.toLowerCase()))
+  return (
+    <div className="stack g8">
+      {list.map((x, i) => {
+        const label = bookLabel?.(x.bookId)
+        return (
+          <div key={x.id ?? `o${i}`} className="panel tight example-row">
+            <div className="grow stack g8">
+              <span className="example" style={{ lineHeight: 1.5 }}>
+                <Highlight text={x.text} hl={hl(x.text)} />
+              </span>
+              {label && <span><span className="tg">{label}</span></span>}
+            </div>
+            {x.id !== undefined && (
+              <button type="button" className="ex-del" aria-label={t('deleteExample')} onClick={() => x.id !== undefined && onDelete(x.id)}>
+                <IconClose size={16} />
+              </button>
+            )}
+          </div>
+        )
+      })}
+    </div>
   )
 }

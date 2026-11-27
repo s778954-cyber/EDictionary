@@ -60,6 +60,8 @@ export default function Settings() {
           <span className="sub">{t('voiceHint')}</span>
         </div>
       </div>
+
+      <p className="hint" style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-3)' }}>{t('credits')}</p>
     </Page>
   )
 }

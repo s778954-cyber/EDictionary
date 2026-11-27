@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Book } from './data/mock'
+import type { Book } from './data/db'
 import type { Lang } from './settings'
 
 export const bookName = (b: Book, lang: Lang) => b.name[lang]

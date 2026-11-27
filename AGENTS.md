@@ -15,13 +15,14 @@
 | 路由 | react-router（HashRouter，方便放 GitHub Pages） |
 | 樣式 | 一般 CSS + 樣式變數（`src/styles/tokens.css`）。Astryx 已在階段 0 實測後不採用：太重、外觀與草圖差太多 |
 | 文字 | `src/i18n/zh.ts`、`src/i18n/en.ts` |
-| 本機資料 | IndexedDB + Dexie（階段 2 起；階段 0 設定暫存 localStorage） |
-| 字典 | ECDICT（MIT），電腦上精簡＋用 OpenCC 轉台灣繁體 |
-| 同反義詞、衍生詞 | WordNet 3.1（npm `wordnet-db`，Princeton 授權，需附版權聲明） |
+| 本機資料 | IndexedDB + Dexie 4（`src/data/db.ts`；設定另外在 localStorage 留一份，開啟時不閃爍） |
+| 字典 | ECDICT（MIT），`scripts/build-dict.mjs` 在電腦上精簡＋用 OpenCC 轉台灣繁體，輸出 `public/dict/words.tsv` |
+| 同反義詞、衍生詞 | WordNet 3.1（npm `wordnet-db`，Princeton 授權，版權聲明在 `public/dict/NOTICE.txt`），輸出 `public/dict/wordnet.tsv` |
+| Excel 匯入 | read-excel-file（.xlsx）＋自寫 CSV 讀取。SheetJS 官方下載點在開發環境連不到、npm 上的舊版有已知漏洞，所以不用 |
 | 拆音節 | Hypher + hyphenation.en-us |
 | 發音 | 手機內建語音為主；Free Dictionary API 音檔只當加分（iPhone 實測 404） |
-| 離線／PWA | vite-plugin-pwa（階段 2） |
-| 部署 | GitHub Pages（`s778954-cyber/EDictionary`） |
+| 離線／PWA | vite-plugin-pwa（字典 .tsv 也存進手機） |
+| 部署 | GitHub Pages（`s778954-cyber/EDictionary`），推到 `main` 由 `.github/workflows/deploy.yml` 自動部署 |
 
 ## 使用者
 Reid，程式新手。請用白話、簡單的方式說明；每一步先說明做什麼、為什麼，再動手；完成後告訴他怎麼在 iPhone 上驗收。直接給結論，不要每次等他追問。回覆用繁體中文。
@@ -44,7 +45,7 @@ Reid，程式新手。請用白話、簡單的方式說明；每一步先說明�
 | --- | --- | --- |
 | 0 UI 外殼 | 假資料做完 11 個畫面、中英切換、深色模式、字體大小 | ✅ 完成（2026-11-27 驗收） |
 | 1 資料實測 | ECDICT 大小與片語涵蓋率、WordNet、發音 API | ✅ 完成（2026-11-27） |
-| 2 核心功能 | 中英搜尋、單字與片語詳情、發音、情境單字本、待整理、例句欄、隱藏中文、Excel 匯入、PWA 離線、部署 | ⏭ 下一步 |
+| 2 核心功能 | 中英搜尋、單字與片語詳情、發音、情境單字本、待整理、例句欄、隱藏中文、Excel 匯入、PWA 離線、部署 | 🔍 做完，等 Reid 在 iPhone 驗收 |
 | 3 加分功能 | 閃卡與測驗、Word／PDF／貼上匯入、例句核對、搜尋紀錄、JSON 備份 | 未開始 |
 
 ## 目前進度
@@ -55,11 +56,19 @@ Reid，程式新手。請用白話、簡單的方式說明；每一步先說明�
   3. 沒有反義詞就不顯示「≠ 反義」區塊。
   4. 片語的中文可以自己改（例如 to go 的「外帶」字典裡沒有）。
 - 其他實測事實：ECDICT 中文是簡體，要轉繁體；ECDICT 沒有 confidence、confidently 這類衍生詞，改用 WordNet；片語在 ECDICT 只有簡短中文，沒有英文釋義和例句；Hypher 18 個測試字 12 個完全正確。
+- **階段 2**（2026-11-27 做完，等驗收）：
+  - 字典：常用 3.5 萬字（實收 33,652 個原形；ran、colleagues 這類變化形從原形反查）＋ 16,949 個片語（片語裡每個字都在最常用 2,000 名內）。`words.tsv` 4.4 MB（實際下載壓縮後約 2.1 MB）＋ `wordnet.tsv` 0.75 MB，比原訂 3–4 MB 稍大。
+  - 假資料 `src/data/mock.ts` 已刪除，11 個畫面都接真資料。第一次打開自動建好 4 本情境單字本（工作、日常生活、超市、餐廳）和「待整理」。
+  - 草圖沒有、沿用既有樣式新增的：從下方滑出的「選單字本」面板（可多選、可直接新增一本）、待整理每條旁的「分類」鈕、單字本改名／刪除、「修改中文」（單字和片語都能改）、例句可刪、單字頁也有「+ 新增例句」、閃卡喇叭移到卡片右上角（按鈕不能放在可點的卡片裡）、新的 App 圖示（薄荷綠 E）。
+  - 搜尋找不到：英文單字可「連網補查」（Free Dictionary API）或手動新增；片語可手動新增，中文自己填。
+  - 存進單字本時背景連網抓一次例句和音檔；音檔抓不到（常見）就用手機內建美式語音。
+  - 順手做了「最近搜尋」（最近 8 個打開的字）；閃卡「記得了」會記錄，1、3、7、14、30 天後再出現。
+  - 已知限制：ECDICT 的 confident 中文是「有信心的；有把握的」，搜「自信」排不到 confident；片語沒有英文釋義；拆音節偶爾不準（available → avail·able）。
 
-## 下一步：階段 2（核心功能）
-要等 Reid 說開始才動工。預計順序：
-1. 電腦上的轉檔腳本：ECDICT 精簡＋轉繁體＋中文搜尋索引，WordNet 抽同反義詞與衍生詞。
-2. Dexie 資料庫（條目、例句、單字本、歸屬、複習狀態、設定），把假資料換成真資料。
-3. 中英搜尋、單字／片語詳情、手機語音發音、單字本與待整理、自己的例句、Excel 匯入。
-4. PWA 離線（vite-plugin-pwa）並部署到 GitHub Pages。
-驗收：匯入 Reid 現有的 100 多個單字並分進情境本；飛航模式下仍能開啟已存項目並播放發音。
+## 下一步：Reid 驗收階段 2
+1. GitHub 網站 Settings → Pages → Source 選「GitHub Actions」（只設一次），之後推到 `main` 會自動部署。
+2. iPhone Safari 打開網站 → 分享 → 加入主畫面。
+3. 驗收：匯入現有 100 多個單字（Excel 欄位：英文、中文、詞性、例句、類型），在「待整理」分到情境本；開飛航模式後從主畫面打開，仍能查字、打開已存項目、播放發音。
+4. 通過後才開始階段 3（閃卡與測驗、Word／PDF／貼上匯入、例句核對、JSON 備份）。
+
+更新字典：下載 ECDICT 的 `ecdict.csv`，執行 `node scripts/build-dict.mjs 路徑/ecdict.csv`。

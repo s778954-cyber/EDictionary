@@ -1,26 +1,48 @@
-// 5 閃卡：點卡片翻面，再選「還不熟」或「記得了」。
+// 5 閃卡：點卡片翻面，再選「還不熟」或「記得了」。結果記在手機裡（記得了 → 過幾天再出現）。
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { BackButton, Highlight, Syllables } from '../components/Common'
-import { IconSpeaker } from '../components/Icons'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { BackButton, Highlight, Speaker, Syllables } from '../components/Common'
 import { useToast } from '../components/Toast'
 import { useSettings } from '../settings'
-import { dueOf, entriesOf } from '../data/mock'
+import { db, isDue, recordReview, type EntryRec } from '../data/db'
+import { useBookEntries, useReviews } from '../data/books'
+import { syllables } from '../data/dict'
 
 export default function Flashcard() {
+  const [params] = useSearchParams()
+  const bookId = params.get('book') ?? ''
+  const all = useBookEntries(bookId)
+  const reviews = useReviews()
+  // 開始時決定這一輪的牌，之後複習結果改變也不會讓牌跳掉
+  const [deck, setDeck] = useState<EntryRec[] | null>(null)
+  if (all && !deck) {
+    const list = params.get('scope') === 'all' ? all : all.filter((e) => isDue(reviews.get(e.id)))
+    setDeck(list.length ? list : all)
+  }
+  if (!deck) return null
+  return <Cards deck={deck} />
+}
+
+function Cards({ deck }: { deck: EntryRec[] }) {
   const { t, lang } = useSettings()
   const toast = useToast()
   const nav = useNavigate()
-  const [params] = useSearchParams()
-  const bookId = params.get('book') ?? 'food'
-  const all = entriesOf(bookId)
-  const deck = params.get('scope') === 'all' ? all : all.slice(0, dueOf(bookId))
   const [i, setI] = useState(0)
   const [flipped, setFlipped] = useState(false)
   const e = deck[i]
-  if (!e) return null
+  const ex = useLiveQuery(() => (e ? db.examples.where('entryId').equals(e.id).first() : undefined), [e?.id])
+  if (!e) {
+    return (
+      <main className="flash">
+        <div className="topbar"><BackButton fallback="/review" close /></div>
+        <p className="hint">{t('bookEmpty')}</p>
+      </main>
+    )
+  }
 
-  const next = () => {
+  const answer = async (ok: boolean) => {
+    await recordReview(e.id, ok)
     if (i + 1 >= deck.length) {
       toast(t('reviewDone'))
       nav('/review')
@@ -30,6 +52,8 @@ export default function Flashcard() {
     setFlipped(false)
   }
   const pad = (n: number) => String(n).padStart(2, '0')
+  const parts = e.type === 'word' ? syllables(e.text) : []
+  const hl = ex && ex.text.toLowerCase().includes(e.text.toLowerCase()) ? e.text : undefined
 
   return (
     <main className="flash">
@@ -41,36 +65,38 @@ export default function Flashcard() {
         <span className="counter">{pad(i + 1)}/{pad(deck.length)}</span>
       </div>
 
-      <button type="button" className="fcard" aria-label={flipped ? undefined : t('flipAria')} onClick={() => setFlipped(!flipped)}>
-        {!flipped ? (
-          <>
-            <span className="kicker">{e.type === 'word' ? 'WORD' : 'PHRASE'}</span>
-            <span className="big">{e.text}</span>
-            {e.syllables && <Syllables parts={e.syllables} />}
-            <span className="speaker-fake"><IconSpeaker size={20} /></span>
-            <span className="flip-hint">{t('flipHint')}</span>
-          </>
-        ) : (
-          <>
-            <span className="kicker">{t('answer')}</span>
-            <span className="mono muted" style={{ fontSize: '0.9375rem' }}>
-              {e.text}
-              {e.pos ? ` · ${e.pos}` : ''}
-            </span>
-            <span className="ans">{lang === 'en' ? e.en : e.zh}</span>
-            {e.examples?.[0] && (
-              <span className="ex">
-                <Highlight text={e.examples[0].text} hl={e.examples[0].hl} />
+      <div className="fcard-wrap">
+        <button type="button" className="fcard" aria-label={flipped ? undefined : t('flipAria')} onClick={() => setFlipped(!flipped)}>
+          {!flipped ? (
+            <>
+              <span className="kicker">{e.type === 'word' ? 'WORD' : 'PHRASE'}</span>
+              <span className="big">{e.text}</span>
+              {parts.length > 1 && <Syllables parts={parts} />}
+              <span className="flip-hint">{t('flipHint')}</span>
+            </>
+          ) : (
+            <>
+              <span className="kicker">{t('answer')}</span>
+              <span className="mono muted" style={{ fontSize: '0.9375rem' }}>
+                {e.text}
+                {e.pos ? ` · ${e.pos}` : ''}
               </span>
-            )}
-          </>
-        )}
-      </button>
+              <span className="ans">{lang === 'en' ? e.en || e.zh : e.zh || e.en}</span>
+              {ex && (
+                <span className="ex">
+                  <Highlight text={ex.text} hl={hl} />
+                </span>
+              )}
+            </>
+          )}
+        </button>
+        {!flipped && <Speaker text={e.text} audio={e.audio} className="speaker fcard-speaker" />}
+      </div>
 
       {flipped ? (
         <div className="choices">
-          <button type="button" className="no" onClick={next}>{t('notYet')}</button>
-          <button type="button" className="yes" onClick={next}>{t('gotIt')}</button>
+          <button type="button" className="no" onClick={() => answer(false)}>{t('notYet')}</button>
+          <button type="button" className="yes" onClick={() => answer(true)}>{t('gotIt')}</button>
         </div>
       ) : (
         <div className="choices-hint">{t('flipFirst')}</div>
