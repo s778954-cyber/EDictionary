@@ -21,10 +21,8 @@ const en: Messages = {
   stars: '＊＊＊＊＊＊＊＊＊＊',
 
   mainTitle: 'Look up',
-  mainReady: 'Offline dictionary ready',
   searchPlaceholder: 'Type a word, phrase or Chinese',
   searchSwap: '中⇄EN',
-  searchExample: 'e.g. confident　give up　自信',
   statSaved: 'Saved',
   statDue: 'To review',
   recent: 'Recent',

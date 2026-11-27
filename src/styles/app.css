@@ -149,8 +149,6 @@ h1, h2 { margin: 0; }
 .sc { padding: 7px 12px; border-radius: 999px; background: rgba(var(--accent-rgb), 0.12); border: 1px solid rgba(var(--accent-rgb), 0.45); color: var(--accent-light); font-size: 0.875rem; }
 
 /* ── 1 搜尋首頁 ── */
-.ready { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--text-2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; background: var(--panel); white-space: nowrap; }
-.ready i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
 .searchbox {
   display: flex; align-items: center; gap: 12px; min-height: 58px; border-radius: 14px; width: 100%;
   background: var(--panel); border: 1px solid rgba(var(--accent-rgb), 0.55);

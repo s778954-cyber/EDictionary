@@ -22,10 +22,6 @@ export default function Main() {
           <span className="kicker">EDICTIONARY</span>
           <h1 className="h1">{t('mainTitle')}</h1>
         </div>
-        <span className="ready mono">
-          <i />
-          {t('mainReady')}
-        </span>
       </div>
 
       <div className="stack">
@@ -34,9 +30,6 @@ export default function Main() {
           <span className="ph">{t('searchPlaceholder')}</span>
           <span className="swap">{t('searchSwap')}</span>
         </button>
-        <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-3)' }}>
-          {t('searchExample')}
-        </span>
       </div>
 
       <div style={{ display: 'flex', gap: 12 }}>

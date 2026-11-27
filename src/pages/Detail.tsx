@@ -2,7 +2,7 @@
 import { Navigate, useParams } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { BackButton, Highlight, LangToggle, Speaker, Syllables } from '../components/Common'
-import { IconPlus } from '../components/Icons'
+import { IconCheck, IconPlus } from '../components/Icons'
 import { useToast } from '../components/Toast'
 import { useSettings } from '../settings'
 import { getEntry } from '../data/mock'
@@ -20,16 +20,24 @@ export default function Detail() {
   const en = lang === 'en'
   const zhText = showZh ? e.zh : t('stars')
   const ex = e.examples?.[0]
+  const inBooks = e.bookIds.length
 
   return (
     <Page tab="search">
       <div className="topbar">
         <BackButton fallback="/" />
         <LangToggle />
-        <button type="button" className="btn-primary" onClick={() => toast(t('comingSoon'))}>
-          <IconPlus size={18} />
-          {t('add')}
-        </button>
+        {inBooks > 0 ? (
+          <button type="button" className="btn-outline" onClick={() => toast(t('comingSoon'))}>
+            <IconCheck size={18} />
+            {t('inBooks', { n: inBooks })}
+          </button>
+        ) : (
+          <button type="button" className="btn-primary" onClick={() => toast(t('comingSoon'))}>
+            <IconPlus size={18} />
+            {t('add')}
+          </button>
+        )}
       </div>
 
       <div className="stack g12">

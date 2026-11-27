@@ -23,10 +23,8 @@ const zh = {
 
   // 1 搜尋首頁
   mainTitle: '查字',
-  mainReady: '離線字典就緒',
   searchPlaceholder: '輸入單字、片語或中文',
   searchSwap: '中⇄EN',
-  searchExample: '例：confident　give up　自信',
   statSaved: '已存單字',
   statDue: '待複習',
   recent: '最近搜尋',
