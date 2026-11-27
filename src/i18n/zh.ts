@@ -66,7 +66,6 @@ const zh = {
   // 4 片語詳情
   phraseVerb: '動詞片語',
   phraseOther: '片語',
-  inBooks: '已加入 {n} 本',
   notInBook: '加入單字本',
   meaningPhrase: 'MEANING 意思',
   booksOf: 'BOOKS 所屬單字本（可多選）',

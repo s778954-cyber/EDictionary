@@ -61,7 +61,6 @@ const en: Messages = {
 
   phraseVerb: 'Phrasal verb',
   phraseOther: 'Phrase',
-  inBooks: 'In {n} books',
   notInBook: 'Add to book',
   meaningPhrase: 'MEANING',
   booksOf: 'BOOKS (pick any)',

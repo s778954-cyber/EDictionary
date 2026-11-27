@@ -1,8 +1,8 @@
 // 4 片語詳情：多句例句、所屬單字本、變化。
 import { Navigate, useParams } from 'react-router-dom'
 import { Page } from '../components/Page'
-import { BackButton, Highlight, LangToggle, Speaker } from '../components/Common'
-import { IconCheck, IconPlus } from '../components/Icons'
+import { BackButton, EyeToggle, Highlight, LangToggle, Speaker } from '../components/Common'
+import { IconPlus } from '../components/Icons'
 import { useToast } from '../components/Toast'
 import { useSettings } from '../settings'
 import { getBook, getEntry } from '../data/mock'
@@ -26,11 +26,14 @@ export default function PhraseDetail() {
     <Page tab="books">
       <div className="topbar">
         <BackButton fallback="/books" />
+        <EyeToggle show={showZh} onToggle={toggleZh} />
         <LangToggle />
-        <button type="button" className="btn-outline" onClick={soon}>
-          {myBooks.length ? <IconCheck size={18} /> : <IconPlus size={18} />}
-          {myBooks.length ? t('inBooks', { n: myBooks.length }) : t('notInBook')}
-        </button>
+        {myBooks.length === 0 && (
+          <button type="button" className="btn-primary" onClick={soon}>
+            <IconPlus size={18} />
+            {t('notInBook')}
+          </button>
+        )}
       </div>
 
       <div className="stack g12">
@@ -48,9 +51,6 @@ export default function PhraseDetail() {
       <div className="stack">
         <div className="row-h" style={{ justifyContent: 'space-between' }}>
           <span className="lab">{t('meaningPhrase')}</span>
-          <button type="button" className="toggle-zh" onClick={toggleZh}>
-            {showZh ? t('hideZh') : t('showZh')}
-          </button>
         </div>
         <div className="panel tight stack g8">
           <div className="meaning-1">{en ? e.en : zhText}</div>

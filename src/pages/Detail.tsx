@@ -1,12 +1,12 @@
 // 3 單字詳情：右上角中／EN 切換（切整個 App）、可隱藏中文。
 import { Navigate, useParams } from 'react-router-dom'
 import { Page } from '../components/Page'
-import { BackButton, Highlight, LangToggle, Speaker, Syllables } from '../components/Common'
-import { IconCheck, IconPlus } from '../components/Icons'
+import { BackButton, EyeToggle, Highlight, LangToggle, Speaker, Syllables } from '../components/Common'
+import { IconBook, IconPlus } from '../components/Icons'
 import { useToast } from '../components/Toast'
 import { useSettings } from '../settings'
-import { getEntry } from '../data/mock'
-import { useShowZh } from '../helpers'
+import { getBook, getEntry, type Book } from '../data/mock'
+import { bookName, useShowZh } from '../helpers'
 
 export default function Detail() {
   const { id = '' } = useParams()
@@ -20,19 +20,15 @@ export default function Detail() {
   const en = lang === 'en'
   const zhText = showZh ? e.zh : t('stars')
   const ex = e.examples?.[0]
-  const inBooks = e.bookIds.length
+  const inBooks = e.bookIds.map(getBook).filter((b): b is Book => !!b)
 
   return (
     <Page tab="search">
       <div className="topbar">
         <BackButton fallback="/" />
+        <EyeToggle show={showZh} onToggle={toggleZh} />
         <LangToggle />
-        {inBooks > 0 ? (
-          <button type="button" className="btn-outline" onClick={() => toast(t('comingSoon'))}>
-            <IconCheck size={18} />
-            {t('inBooks', { n: inBooks })}
-          </button>
-        ) : (
+        {inBooks.length === 0 && (
           <button type="button" className="btn-primary" onClick={() => toast(t('comingSoon'))}>
             <IconPlus size={18} />
             {t('add')}
@@ -51,14 +47,17 @@ export default function Detail() {
           <Speaker />
         </div>
         {e.syllables && <Syllables parts={e.syllables} />}
+        {inBooks.length > 0 && (
+          <span className="in-books">
+            <IconBook size={14} />
+            {inBooks.map((b) => bookName(b, lang)).join(' · ')}
+          </span>
+        )}
       </div>
 
       <div className="stack">
         <div className="row-h" style={{ justifyContent: 'space-between' }}>
           <span className="lab">{t('meaningWord')}</span>
-          <button type="button" className="toggle-zh" onClick={toggleZh}>
-            {showZh ? t('hideZh') : t('showZh')}
-          </button>
         </div>
         <div className="panel stack">
           <div className="meaning-1">{en ? e.en : zhText}</div>

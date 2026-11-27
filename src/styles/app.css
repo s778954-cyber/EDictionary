@@ -195,7 +195,10 @@ h1, h2 { margin: 0; }
 .lang-toggle { display: flex; padding: 3px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); margin-left: auto; }
 .lang-toggle button { height: 36px; min-width: 44px; padding: 0 10px; font-size: 0.8125rem; color: var(--text-2); border-radius: 7px; }
 .lang-toggle button.on { background: rgba(var(--accent-rgb), 0.18); color: var(--accent-light); font-weight: 700; }
-.toggle-zh { min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--accent); font-size: 0.8125rem; }
+.eye { width: 44px; height: 44px; flex: none; margin-left: auto; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--accent); }
+.eye + .lang-toggle { margin-left: 0; }
+.in-books { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--text-3); }
+.in-books .ic { color: var(--text-3); }
 .meaning-1 { font-size: 1.1875rem; line-height: 1.5; }
 .meaning-2 { font-size: 0.875rem; color: var(--text-2); line-height: 1.5; }
 .meaning-2.tap { text-align: left; }

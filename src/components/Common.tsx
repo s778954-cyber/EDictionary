@@ -2,7 +2,7 @@
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useSettings } from '../settings'
 import { useToast } from './Toast'
-import { IconBack, IconClose, IconSpeaker } from './Icons'
+import { IconBack, IconClose, IconEye, IconEyeOff, IconSpeaker } from './Icons'
 
 /** 左上角返回鍵：有上一頁就回上一頁，沒有就回 fallback。 */
 export function BackButton({ fallback, close }: { fallback: string; close?: boolean }) {
@@ -78,4 +78,14 @@ export function Highlight({ text, hl }: { text: string; hl?: string }) {
 export function PhraseTag({ muted }: { muted?: boolean }) {
   const { t } = useSettings()
   return <span className={muted ? 'tg muted' : 'tg'}>{t('tagPhrase')}</span>
+}
+
+/** 眼睛圖示：顯示／隱藏中文（放在語言切換旁邊） */
+export function EyeToggle({ show, onToggle }: { show: boolean; onToggle: () => void }) {
+  const { t } = useSettings()
+  return (
+    <button type="button" className="eye" aria-pressed={!show} aria-label={show ? t('hideZh') : t('showZh')} onClick={onToggle}>
+      {show ? <IconEye size={20} /> : <IconEyeOff size={20} />}
+    </button>
+  )
 }
