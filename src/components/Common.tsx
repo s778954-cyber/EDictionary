@@ -1,4 +1,5 @@
 // 幾個多個畫面共用的小元件。
+import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useSettings } from '../settings'
 import { useToast } from './Toast'
@@ -87,5 +88,36 @@ export function EyeToggle({ show, onToggle }: { show: boolean; onToggle: () => v
     <button type="button" className="eye" aria-pressed={!show} aria-label={show ? t('hideZh') : t('showZh')} onClick={onToggle}>
       {show ? <IconEye size={20} /> : <IconEyeOff size={20} />}
     </button>
+  )
+}
+
+/**
+ * 我的例句 + 「檢查」按鈕。
+ * 按了才檢查：文法檢查之後會用 LanguageTool（有次數限制、禁止自動送出，所以一定要手動按）。
+ * 階段 0 文法結果是假的；「有沒有用到目標字」是真的比對（含變化形）。
+ */
+export function MySentence({ initial, targets, phrase }: { initial: string; targets: string[]; phrase?: boolean }) {
+  const { t } = useSettings()
+  const [text, setText] = useState(initial)
+  const [checked, setChecked] = useState(false)
+  const low = text.toLowerCase()
+  const used = targets.find((w) => low.includes(w.toLowerCase()))
+  return (
+    <div className="stack">
+      <label htmlFor="mine" className="lab">{t('mine')}</label>
+      <textarea id="mine" className="mine" value={text} onChange={(e) => { setText(e.target.value); setChecked(false) }} />
+      {!checked ? (
+        <button type="button" className="check-btn" disabled={!text.trim()} onClick={() => setChecked(true)}>
+          {t('checkSentence')}
+        </button>
+      ) : (
+        <div className="check">
+          <div>{t('chkGrammar')}</div>
+          <div className={used ? '' : 'warn'}>
+            {used ? t(phrase ? 'chkPhrase' : 'chkWord', { word: used }) : t(phrase ? 'chkPhraseMissing' : 'chkWordMissing', { word: targets[0] })}
+          </div>
+        </div>
+      )}
+    </div>
   )
 }

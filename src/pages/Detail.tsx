@@ -1,7 +1,7 @@
 // 3 單字詳情：右上角中／EN 切換（切整個 App）、可隱藏中文。
 import { Navigate, useParams } from 'react-router-dom'
 import { Page } from '../components/Page'
-import { BackButton, EyeToggle, Highlight, LangToggle, Speaker, Syllables } from '../components/Common'
+import { BackButton, EyeToggle, Highlight, LangToggle, MySentence, Speaker, Syllables } from '../components/Common'
 import { IconBook, IconPlus } from '../components/Icons'
 import { useToast } from '../components/Toast'
 import { useSettings } from '../settings'
@@ -105,16 +105,7 @@ export default function Detail() {
         </div>
       )}
 
-      <div className="stack">
-        <label htmlFor="mine" className="lab">{t('mine')}</label>
-        <textarea id="mine" className="mine" defaultValue={e.mine ?? ''} key={e.id} />
-        {e.mine && (
-          <div className="check">
-            <div>{t('chkGrammar')}</div>
-            <div>{t('chkWord', { word: e.text })}</div>
-          </div>
-        )}
-      </div>
+      <MySentence key={e.id} initial={e.mine ?? ''} targets={[e.text, ...(e.forms?.map((f) => f.v) ?? [])]} />
     </Page>
   )
 }

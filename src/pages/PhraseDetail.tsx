@@ -1,7 +1,7 @@
 // 4 片語詳情：多句例句、所屬單字本、變化。
 import { Navigate, useParams } from 'react-router-dom'
 import { Page } from '../components/Page'
-import { BackButton, EyeToggle, Highlight, LangToggle, Speaker } from '../components/Common'
+import { BackButton, EyeToggle, Highlight, LangToggle, MySentence, Speaker } from '../components/Common'
 import { IconPlus } from '../components/Icons'
 import { useToast } from '../components/Toast'
 import { useSettings } from '../settings'
@@ -105,16 +105,7 @@ export default function PhraseDetail() {
         </div>
       )}
 
-      <div className="stack">
-        <label htmlFor="mine" className="lab">{t('mine')}</label>
-        <textarea id="mine" className="mine" style={{ minHeight: 66 }} defaultValue={e.mine ?? ''} key={e.id} />
-        {e.mine && (
-          <div className="check">
-            <div>{t('chkGrammar')}</div>
-            <div>{t('chkPhrase', { word: e.forms?.find((f) => f.k === 'formPast')?.v ?? e.text })}</div>
-          </div>
-        )}
-      </div>
+      <MySentence key={e.id} phrase initial={e.mine ?? ''} targets={[e.text, ...(e.forms?.map((f) => f.v) ?? [])]} />
     </Page>
   )
 }

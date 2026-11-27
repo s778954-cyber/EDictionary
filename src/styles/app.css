@@ -213,6 +213,9 @@ h1, h2 { margin: 0; }
   background: var(--panel); border: 1px solid var(--line); color: var(--text); font: inherit; font-size: 16px; line-height: 1.5;
 }
 .check { font-family: var(--font-mono); padding: 12px 14px; border-radius: 12px; background: var(--panel-deep); border: 1px solid rgba(var(--accent-rgb), 0.3); font-size: 0.8125rem; line-height: 1.8; color: var(--accent-light); }
+.check-btn { align-self: flex-end; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(var(--accent-rgb), 0.5); color: var(--accent); font-size: 0.875rem; }
+.check-btn:disabled { opacity: 0.4; }
+.check .warn { color: var(--text-2); }
 .add-ex { min-height: 44px; border-radius: 12px; border: 1px dashed var(--line-dash); display: flex; align-items: center; justify-content: center; font-size: 0.875rem; color: var(--text-2); width: 100%; }
 
 /* ── 5 閃卡 ── */
