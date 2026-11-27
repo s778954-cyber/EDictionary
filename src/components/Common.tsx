@@ -1,0 +1,81 @@
+// 幾個多個畫面共用的小元件。
+import { useNavigate, useLocation } from 'react-router-dom'
+import { useSettings } from '../settings'
+import { useToast } from './Toast'
+import { IconBack, IconClose, IconSpeaker } from './Icons'
+
+/** 左上角返回鍵：有上一頁就回上一頁，沒有就回 fallback。 */
+export function BackButton({ fallback, close }: { fallback: string; close?: boolean }) {
+  const nav = useNavigate()
+  const loc = useLocation()
+  const { t } = useSettings()
+  return (
+    <button
+      type="button"
+      className="back"
+      aria-label={close ? t('endReview') : t('back')}
+      onClick={() => (loc.key !== 'default' ? nav(-1) : nav(fallback))}
+    >
+      {close ? <IconClose /> : <IconBack />}
+    </button>
+  )
+}
+
+/** 中／EN 切換：切的是整個 App 的語言。 */
+export function LangToggle() {
+  const { lang, set, t } = useSettings()
+  return (
+    <div className="lang-toggle mono" role="group">
+      <button type="button" className={lang === 'zh' ? 'on' : ''} aria-pressed={lang === 'zh'} onClick={() => set({ lang: 'zh' })}>
+        {t('langZh')}
+      </button>
+      <button type="button" className={lang === 'en' ? 'on' : ''} aria-pressed={lang === 'en'} onClick={() => set({ lang: 'en' })}>
+        {t('langEn')}
+      </button>
+    </div>
+  )
+}
+
+/** 拆音節：con fi dent 一格一格 */
+export function Syllables({ parts }: { parts: string[] }) {
+  return (
+    <div className="syl">
+      {parts.map((s, i) => (
+        <span key={i} className="mono">
+          {s}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+/** 單字旁的小喇叭（階段 0 不出聲，只提示） */
+export function Speaker() {
+  const { t } = useSettings()
+  const toast = useToast()
+  return (
+    <button type="button" className="speaker" aria-label={t('play')} onClick={() => toast(t('comingSoon'))}>
+      <IconSpeaker size={20} />
+    </button>
+  )
+}
+
+/** 例句裡把目標字標成薄荷綠 */
+export function Highlight({ text, hl }: { text: string; hl?: string }) {
+  if (!hl) return <>{text}</>
+  const i = text.toLowerCase().indexOf(hl.toLowerCase())
+  if (i < 0) return <>{text}</>
+  return (
+    <>
+      {text.slice(0, i)}
+      <b className="hl">{text.slice(i, i + hl.length)}</b>
+      {text.slice(i + hl.length)}
+    </>
+  )
+}
+
+/** 片語標籤 */
+export function PhraseTag({ muted }: { muted?: boolean }) {
+  const { t } = useSettings()
+  return <span className={muted ? 'tg muted' : 'tg'}>{t('tagPhrase')}</span>
+}

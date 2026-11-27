@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>匯入預覽 科技風</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;color:inherit}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.grid{background-color:#0B0E10;background-image:linear-gradient(rgba(95,211,166,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(95,211,166,.05) 1px,transparent 1px);background-size:24px 24px}
+.nav{height:68px;display:flex;border-top:1px solid rgba(95,211,166,.2);background:#0D1114;padding:0 8px 8px}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:#9AA3A9;min-height:44px}
+.nav a.on{color:#5FD3A6;box-shadow:inset 0 2px 0 #5FD3A6}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lab{font-size:11px;letter-spacing:2px;color:#6F7A80;text-transform:uppercase;margin:0;font-weight:400}
+.card{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#0F1417;border:1px solid #22302D}
+.row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #1B2523}
+.tg{font-size:11px;color:#5FD3A6;border:1px solid rgba(95,211,166,.4);border-radius:4px;padding:1px 6px;flex:none}
+.ico{width:44px;height:44px;border-radius:12px;border:1px solid rgba(95,211,166,.4);color:#5FD3A6;display:flex;align-items:center;justify-content:center;flex:none}
+.item{display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;border:0;border-bottom:1px solid #1B2523;background:transparent;text-align:left;min-height:56px;cursor:pointer}
+</style>
+</helmet>
+<div class="grid" style="width:390px;height:844px;display:flex;flex-direction:column;color:#ECEEEF;font-family:'Noto Sans TC','Inter',system-ui,sans-serif;overflow:hidden">
+  <div style="flex:1;padding:20px 20px 0;display:flex;flex-direction:column;gap:14px;overflow:hidden">
+    <div style="display:flex;align-items:center;gap:12px"><a href="Import2.dc.html" aria-label="返回" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;margin-left:-10px;color:#9AA3A9"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 style="margin:0;font-size:22px;font-weight:700">預覽與勾選</h1></div>
+    <div class="card" style="padding:12px 14px"><span style="font-size:14px;color:#C5CBCF">存入：待整理</span></div>
+    <div style="display:flex;flex-direction:column">
+      <sc-for list="{{items}}" as="item" hint-placeholder-count="7">
+        <button class="item" onClick="{{item.pick}}" aria-pressed="{{item.on}}">
+          <span style="width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none;{{item.boxStyle}}">
+            <sc-if value="{{item.on}}" hint-placeholder-val="{{true}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;color:#08231A;stroke-width:2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></sc-if>
+          </span>
+          <span style="flex:1;display:flex;flex-direction:column;gap:3px">
+            <span style="display:flex;align-items:center;gap:8px"><span class="mono" style="font-size:17px;font-weight:700">{{item.en}}</span><span class="tg" style="{{item.tagStyle}}">{{item.type}}</span></span>
+            <span style="font-size:13px;color:#9AA3A9">{{item.note}}</span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+  <div style="padding:14px 20px 28px;border-top:1px solid rgba(95,211,166,.2);background:#0D1114;display:flex;flex-direction:column;gap:10px">
+    <div class="mono" style="display:flex;justify-content:space-between;font-size:12px;color:#9AA3A9"><span>已選 {{count}} / 7</span><span>點一下取消或勾選</span></div>
+    <a href="Books2.dc.html" style="height:54px;border-radius:14px;background:#5FD3A6;color:#08231A;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(95,211,166,.25)">存入待整理（{{count}} 項）</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const base = [
+      { id: 'a', en: 'reluctant', type: '單字', note: '不情願的；勉強的', on: true },
+      { id: 'b', en: 'appointment', type: '單字', note: '約會；預約；任命', on: true },
+      { id: 'c', en: 'run out of', type: '片語', note: '用完；耗盡', on: true },
+      { id: 'd', en: 'available', type: '單字', note: '有空的；可取得的', on: true },
+      { id: 'e', en: 'deadline', type: '單字', note: '截止日期', on: true },
+      { id: 'f', en: 'confident', type: '單字', note: '已在「日常生活」本', on: false },
+      { id: 'g', en: 'Mr. Lin', type: '單字', note: '查無此字，看起來是人名', on: false }
+    ];
+    const sel = (this.state && this.state.sel) || {};
+    const items = base.map((b) => {
+      const on = sel[b.id] === undefined ? b.on : sel[b.id];
+      return {
+        en: b.en, note: b.note, on: on, type: b.type,
+        tagStyle: b.type === '片語' ? '' : 'color:#9AA3A9;border-color:#22302D',
+        boxStyle: on ? 'background:#5FD3A6;border:1px solid #5FD3A6' : 'background:transparent;border:1.5px solid #5A636A',
+        pick: () => this.setState({ sel: Object.assign({}, sel, { [b.id]: !on }) })
+      };
+    });
+    return { items: items, count: items.filter((i) => i.on).length };
+  }
+}
+</script>
+</body>
+</html>

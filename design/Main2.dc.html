@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>搜尋首頁 科技風</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.grid{background-color:#0B0E10;background-image:linear-gradient(rgba(95,211,166,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(95,211,166,.05) 1px,transparent 1px);background-size:24px 24px}
+.nav{height:68px;display:flex;border-top:1px solid rgba(95,211,166,.2);background:#0D1114;padding:0 8px 8px}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:#9AA3A9;min-height:44px}
+.nav a.on{color:#5FD3A6;box-shadow:inset 0 2px 0 #5FD3A6}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:8px;background:#0F1417;border:1px solid #22302D;font-size:14px}
+.lab{font-size:11px;letter-spacing:2px;color:#6F7A80;text-transform:uppercase}
+</style>
+</helmet>
+<div class="grid" style="width:390px;height:844px;display:flex;flex-direction:column;color:#ECEEEF;font-family:'Noto Sans TC','Inter',system-ui,sans-serif;overflow:hidden">
+  <div style="flex:1;padding:28px 20px 0;display:flex;flex-direction:column;gap:22px;overflow:hidden">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span class="mono" style="font-size:12px;letter-spacing:3px;color:#5FD3A6">EDICTIONARY</span>
+        <h1 style="margin:0;font-size:30px;font-weight:700;letter-spacing:-0.5px">查字</h1>
+      </div>
+      <span class="mono" style="display:flex;align-items:center;gap:8px;font-size:12px;color:#9AA3A9;border:1px solid #22302D;border-radius:999px;padding:6px 12px;background:#0F1417"><span style="width:8px;height:8px;border-radius:50%;background:#5FD3A6;box-shadow:0 0 8px #5FD3A6"></span>離線字典就緒</span>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <a href="Results2.dc.html" style="display:flex;align-items:center;gap:12px;height:58px;border-radius:14px;background:#0F1417;border:1px solid rgba(95,211,166,.55);box-shadow:0 0 0 4px rgba(95,211,166,.08),0 0 24px rgba(95,211,166,.12);padding:0 14px 0 16px">
+        <span class="mono" style="font-size:20px;color:#5FD3A6;font-weight:700">›</span>
+        <span style="flex:1;font-size:16px;color:#9AA3A9">輸入單字、片語或中文</span>
+        <span class="mono" style="font-size:12px;color:#5FD3A6;border:1px solid rgba(95,211,166,.4);border-radius:6px;padding:4px 8px">中⇄EN</span>
+      </a>
+      <span class="mono" style="font-size:12px;color:#6F7A80">例：confident　give up　自信</span>
+    </div>
+
+    <div style="display:flex;gap:12px">
+      <div style="flex:1;padding:14px 16px;border-radius:12px;background:#0F1417;border:1px solid #22302D;display:flex;flex-direction:column;gap:6px">
+        <span class="lab mono">已存單字</span>
+        <span class="mono" style="font-size:32px;font-weight:700;line-height:1">128</span>
+      </div>
+      <div style="flex:1;padding:14px 16px;border-radius:12px;background:#0F1417;border:1px solid rgba(95,211,166,.4);display:flex;flex-direction:column;gap:6px">
+        <span class="lab mono">待複習</span>
+        <span class="mono" style="font-size:32px;font-weight:700;line-height:1;color:#5FD3A6">12</span>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <span class="lab mono">最近搜尋</span>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <a href="Detail2.dc.html" class="tag mono">confident</a>
+        <span class="tag">自信</span>
+        <span class="tag mono">give up <span style="font-family:'Noto Sans TC';font-size:11px;color:#5FD3A6;border:1px solid rgba(95,211,166,.4);border-radius:4px;padding:1px 5px">片語</span></span>
+        <span class="tag mono">reluctant</span>
+      </div>
+    </div>
+
+    <a href="Flashcard2.dc.html" style="display:flex;align-items:center;gap:16px;padding:16px;border-radius:16px;background:#0F1417;border:1px solid #22302D">
+      <svg width="60" height="60" viewBox="0 0 60 60" role="img" aria-label="複習進度 50%"><circle cx="30" cy="30" r="24" fill="none" stroke="#22302D" stroke-width="5"/><circle cx="30" cy="30" r="24" fill="none" stroke="#5FD3A6" stroke-width="5" stroke-linecap="round" stroke-dasharray="151" stroke-dashoffset="75" transform="rotate(-90 30 30)"/><text x="30" y="35" text-anchor="middle" font-size="14" font-weight="700" fill="#ECEEEF" font-family="JetBrains Mono, monospace">50%</text></svg>
+      <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+        <span style="font-size:17px;font-weight:500">2026-11 英文課</span>
+        <span class="mono" style="font-size:12px;color:#9AA3A9">12 / 24 已複習</span>
+      </div>
+      <span style="padding:10px 16px;border-radius:10px;background:#5FD3A6;color:#08231A;font-weight:700;font-size:14px">繼續</span>
+    </a>
+  </div>
+  <nav class="nav" aria-label="主選單">
+    <a href="Main2.dc.html" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>搜尋</a>
+    <a href="Books2.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h5"/></svg>單字本</a>
+    <a href="Review2.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h11a1 1 0 0 1 1 1v11"/></svg>複習</a>
+    <a href="Settings2.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>設定</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

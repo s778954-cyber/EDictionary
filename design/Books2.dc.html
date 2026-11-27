@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>單字本列表 依情境</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.grid{background-color:#0B0E10;background-image:linear-gradient(rgba(95,211,166,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(95,211,166,.05) 1px,transparent 1px);background-size:24px 24px}
+.nav{height:68px;display:flex;border-top:1px solid rgba(95,211,166,.2);background:#0D1114;padding:0 8px 8px}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:#9AA3A9;min-height:44px}
+.nav a.on{color:#5FD3A6;box-shadow:inset 0 2px 0 #5FD3A6}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lab{font-size:11px;letter-spacing:2px;color:#6F7A80;text-transform:uppercase}
+.book{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:#0F1417;border:1px solid #22302D}
+.bi{width:44px;height:44px;border-radius:12px;background:rgba(95,211,166,.12);border:1px solid rgba(95,211,166,.35);color:#5FD3A6;display:flex;align-items:center;justify-content:center;flex:none}
+</style>
+</helmet>
+<div class="grid" style="width:390px;height:844px;display:flex;flex-direction:column;color:#ECEEEF;font-family:'Noto Sans TC','Inter',system-ui,sans-serif;overflow:hidden">
+  <div style="flex:1;padding:28px 20px 0;display:flex;flex-direction:column;gap:20px;overflow:hidden">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between">
+      <div style="display:flex;flex-direction:column;gap:6px"><span class="mono" style="font-size:12px;letter-spacing:3px;color:#5FD3A6">COLLECTION</span><h1 style="margin:0;font-size:30px;font-weight:700;letter-spacing:-0.5px">單字本</h1></div>
+      <div style="display:flex;gap:8px">
+        <a href="Import2.dc.html" style="height:44px;padding:0 14px;border-radius:10px;border:1px solid #22302D;background:#0F1417;display:flex;align-items:center;gap:6px;font-size:14px;color:#5FD3A6"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>匯入</a>
+        <span style="height:44px;padding:0 14px;border-radius:10px;background:#5FD3A6;color:#08231A;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M12 5v14M5 12h14"/></svg>新增</span>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lab mono">SCENARIO 依情境分類</span><span class="mono" style="font-size:12px;color:#6F7A80">4 本 · 107 條</span></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <a href="BookDetail2.dc.html" class="book">
+          <div class="bi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:17px;font-weight:500">工作</span><span class="mono" style="font-size:12px;color:#9AA3A9">單字 22 · 片語 9</span></div>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:#6F7A80"><path d="M9 5l7 7-7 7"/></svg>
+        </a>
+        <a href="BookDetail2.dc.html" class="book">
+          <div class="bi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:17px;font-weight:500">日常生活</span><span class="mono" style="font-size:12px;color:#9AA3A9">單字 34 · 片語 12</span></div>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:#6F7A80"><path d="M9 5l7 7-7 7"/></svg>
+        </a>
+        <a href="BookDetail2.dc.html" class="book" style="border-color:rgba(95,211,166,.4)">
+          <div class="bi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h3l2 11h10l2-8H7"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:17px;font-weight:500">超市</span><span class="mono" style="font-size:12px;color:#9AA3A9">單字 9 · 片語 3</span></div>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:#6F7A80"><path d="M9 5l7 7-7 7"/></svg>
+        </a>
+        <a href="BookDetail2.dc.html" class="book">
+          <div class="bi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-3 5-3 8h3v10"/></svg></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:17px;font-weight:500">餐廳</span><span class="mono" style="font-size:12px;color:#9AA3A9">單字 11 · 片語 7</span></div>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:#6F7A80"><path d="M9 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <span class="lab mono">INBOX 待整理</span>
+      <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;border:1px dashed rgba(95,211,166,.5);background:rgba(95,211,166,.05)">
+        <div style="flex:1;display:flex;flex-direction:column;gap:4px"><span style="font-size:16px;font-weight:500">2026-11 英文課（匯入）</span><span style="font-size:13px;color:#9AA3A9;line-height:1.5">24 條還沒分類，點「整理」分到情境單字本</span></div>
+        <span style="padding:10px 14px;border-radius:10px;background:#5FD3A6;color:#08231A;font-weight:700;font-size:14px">整理</span>
+      </div>
+    </div>
+  </div>
+  <nav class="nav" aria-label="主選單">
+    <a href="Main2.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>搜尋</a>
+    <a href="Books2.dc.html" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h5"/></svg>單字本</a>
+    <a href="Review2.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h11a1 1 0 0 1 1 1v11"/></svg>複習</a>
+    <a href="Settings2.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>設定</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

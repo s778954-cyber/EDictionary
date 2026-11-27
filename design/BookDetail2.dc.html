@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>情境單字本內頁</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;color:inherit}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.grid{background-color:#0B0E10;background-image:linear-gradient(rgba(95,211,166,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(95,211,166,.05) 1px,transparent 1px);background-size:24px 24px}
+.nav{height:68px;display:flex;border-top:1px solid rgba(95,211,166,.2);background:#0D1114;padding:0 8px 8px}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:#9AA3A9;min-height:44px}
+.nav a.on{color:#5FD3A6;box-shadow:inset 0 2px 0 #5FD3A6}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.f{height:38px;padding:0 14px;border-radius:999px;font-size:14px;display:flex;align-items:center;gap:6px;cursor:pointer;font-family:inherit}
+.tg{font-size:11px;color:#5FD3A6;border:1px solid rgba(95,211,166,.4);border-radius:4px;padding:1px 6px;flex:none}
+</style>
+</helmet>
+<div class="grid" style="width:390px;height:844px;display:flex;flex-direction:column;color:#ECEEEF;font-family:'Noto Sans TC','Inter',system-ui,sans-serif;overflow:hidden">
+  <div style="flex:1;padding:20px 20px 0;display:flex;flex-direction:column;gap:16px;overflow:hidden">
+    <div style="display:flex;align-items:center;gap:6px">
+      <a href="Books2.dc.html" aria-label="返回" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;margin-left:-10px;color:#9AA3A9"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <div style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="mono" style="font-size:11px;letter-spacing:3px;color:#5FD3A6">SCENARIO</span><h1 style="margin:0;font-size:26px;font-weight:700">超市</h1></div>
+      <a href="Flashcard2.dc.html" style="height:44px;padding:0 14px;border-radius:10px;background:#5FD3A6;color:#08231A;font-weight:700;font-size:14px;display:flex;align-items:center">複習此本</a>
+    </div>
+
+    <div style="display:flex;gap:8px">
+      <sc-for list="{{filters}}" as="x" hint-placeholder-count="3">
+        <button class="f" onClick="{{x.pick}}" style="{{x.style}}">{{x.name}}<span class="mono" style="font-size:12px;opacity:.8">{{x.count}}</span></button>
+      </sc-for>
+    </div>
+
+    <div style="display:flex;flex-direction:column">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+        <a href="{{r.href}}" style="display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #1B2523">
+          <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+            <div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px;font-weight:600">{{r.en}}</span><sc-if value="{{r.isPhrase}}" hint-placeholder-val="{{false}}"><span class="tg">片語</span></sc-if></div>
+            <span style="font-size:14px;color:#C5CBCF">{{r.zh}}</span>
+          </div>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:#5FD3A6"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6"/></svg>
+        </a>
+      </sc-for>
+    </div>
+  </div>
+  <nav class="nav" aria-label="主選單">
+    <a href="Main2.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>搜尋</a>
+    <a href="Books2.dc.html" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h5"/></svg>單字本</a>
+    <a href="Review2.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h11a1 1 0 0 1 1 1v11"/></svg>複習</a>
+    <a href="Settings2.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>設定</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cur = (this.state && this.state.f) || 'all';
+    const all = [
+      { en: 'checkout', zh: '結帳櫃檯；結帳', p: false },
+      { en: 'receipt', zh: '收據', p: false },
+      { en: 'groceries', zh: '食品雜貨', p: false },
+      { en: 'aisle', zh: '走道；通道', p: false },
+      { en: 'cashier', zh: '收銀員', p: false },
+      { en: 'discount', zh: '折扣', p: false },
+      { en: 'coupon', zh: '優待券', p: false },
+      { en: 'expire', zh: '到期；過期', p: false },
+      { en: 'cart', zh: '購物車', p: false },
+      { en: 'on sale', zh: '特價中', p: true },
+      { en: 'run out of', zh: '用完；賣完', p: true, link: true },
+      { en: 'in stock', zh: '有現貨', p: true }
+    ];
+    const defs = [
+      { id: 'all', name: '全部', count: all.length },
+      { id: 'word', name: '單字', count: all.filter((a) => !a.p).length },
+      { id: 'phrase', name: '片語', count: all.filter((a) => a.p).length }
+    ];
+    const filters = defs.map((d) => ({
+      name: d.name,
+      count: d.count,
+      style: d.id === cur ? 'background:rgba(95,211,166,.16);border:1px solid #5FD3A6;color:#8FE3C1' : 'background:#0F1417;border:1px solid #22302D;color:#C5CBCF',
+      pick: () => this.setState({ f: d.id })
+    }));
+    const list = cur === 'all' ? all : all.filter((a) => (cur === 'phrase') === a.p);
+    return {
+      filters: filters,
+      rows: list.map((a) => ({ en: a.en, zh: a.zh, isPhrase: a.p, href: a.link ? 'PhraseDetail2.dc.html' : (a.en === 'checkout' ? 'Detail2.dc.html' : '#') }))
+    };
+  }
+}
+</script>
+</body>
+</html>

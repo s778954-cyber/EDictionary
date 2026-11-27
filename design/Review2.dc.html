@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>複習 科技風</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;color:inherit}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.grid{background-color:#0B0E10;background-image:linear-gradient(rgba(95,211,166,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(95,211,166,.05) 1px,transparent 1px);background-size:24px 24px}
+.nav{height:68px;display:flex;border-top:1px solid rgba(95,211,166,.2);background:#0D1114;padding:0 8px 8px}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:#9AA3A9;min-height:44px}
+.nav a.on{color:#5FD3A6;box-shadow:inset 0 2px 0 #5FD3A6}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lab{font-size:11px;letter-spacing:2px;color:#6F7A80;text-transform:uppercase;margin:0;font-weight:400}
+.card{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#0F1417;border:1px solid #22302D}
+.row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #1B2523}
+.tg{font-size:11px;color:#5FD3A6;border:1px solid rgba(95,211,166,.4);border-radius:4px;padding:1px 6px;flex:none}
+.ico{width:44px;height:44px;border-radius:12px;border:1px solid rgba(95,211,166,.4);color:#5FD3A6;display:flex;align-items:center;justify-content:center;flex:none}
+.item{display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;border:0;border-bottom:1px solid #1B2523;background:transparent;text-align:left;min-height:56px;cursor:pointer}
+</style>
+</helmet>
+<div class="grid" style="width:390px;height:844px;display:flex;flex-direction:column;color:#ECEEEF;font-family:'Noto Sans TC','Inter',system-ui,sans-serif;overflow:hidden">
+  <div style="flex:1;padding:28px 20px 0;display:flex;flex-direction:column;gap:20px;overflow:hidden">
+    <div style="display:flex;flex-direction:column;gap:6px"><span class="mono" style="font-size:12px;letter-spacing:3px;color:#5FD3A6">REVIEW</span><h1 style="margin:0;font-size:30px;font-weight:700;letter-spacing:-0.5px">複習</h1></div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <h2 class="lab mono">選擇單字本</h2>
+      <div class="card" style="border-color:rgba(95,211,166,.5)"><div style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:17px;font-weight:500">餐廳</span><span class="mono" style="font-size:12px;color:#9AA3A9">24 項 · 12 待複習</span></div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:#9AA3A9"><path d="M6 9l6 6 6-6"/></svg></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <h2 class="lab mono">範圍</h2>
+      <div style="display:flex;padding:4px;border-radius:12px;background:#0F1417;border:1px solid #22302D"><span style="flex:1;height:40px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:rgba(95,211,166,.14);box-shadow:inset 0 0 0 1px rgba(95,211,166,.4);color:#8FE3C1;font-size:14px;font-weight:500">待複習 12</span><span style="flex:1;height:40px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#9AA3A9">全部 24</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <h2 class="lab mono">練習方式</h2>
+      <a href="Flashcard2.dc.html" class="card"><div class="ico" style=""><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h11a1 1 0 0 1 1 1v11"/></svg></div><div style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:17px;font-weight:500">閃卡</span><span style="font-size:13px;color:#9AA3A9">看英文，想中文，再翻面對答案</span></div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:#9AA3A9"><path d="M9 5l7 7-7 7"/></svg></a>
+      <div class="card"><div class="ico" style="border-color:#22302D;color:#9AA3A9"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:17px;font-weight:500">測驗</span><span style="font-size:13px;color:#9AA3A9">四選一，從這本抽題</span></div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:#9AA3A9"><path d="M9 5l7 7-7 7"/></svg></div>
+    </div>
+    <a href="Flashcard2.dc.html" style="margin-top:auto;margin-bottom:20px;height:54px;border-radius:14px;background:#5FD3A6;color:#08231A;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(95,211,166,.25)">開始複習 12 項</a>
+  </div>
+  <nav class="nav" aria-label="主選單">
+    <a href="Main2.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>搜尋</a>
+    <a href="Books2.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h5"/></svg>單字本</a>
+    <a href="Review2.dc.html" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h11a1 1 0 0 1 1 1v11"/></svg>複習</a>
+    <a href="Settings2.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>設定</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

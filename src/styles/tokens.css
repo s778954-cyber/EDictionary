@@ -1,0 +1,60 @@
+/*
+ * 樣式變數（設計 token）。顏色、字體大小都只在這裡改。
+ * 深色是預設；淺色先留好一組變數，之後可再調。
+ * 字體大小：改 html 的 font-size，所有文字用 rem 跟著縮放。
+ */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b0e10;
+  --grid-line: rgba(95, 211, 166, 0.05);
+  --panel: #0f1417;
+  --panel-deep: #0a1211;
+  --nav-bg: #0d1114;
+  --line: #22302d;
+  --line-soft: #1b2523;
+  --line-dash: #2f3b38;
+  --check-off: #5a636a;
+  --accent: #5fd3a6;
+  --accent-rgb: 95, 211, 166;
+  --accent-light: #8fe3c1;
+  --on-accent: #08231a;
+  --text: #eceeef;
+  --text-2: #9aa3a9;
+  --text-3: #6f7a80;
+  --text-list: #c5cbcf;
+  --card-face: rgba(15, 20, 23, 0.85);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f7f6;
+  --grid-line: rgba(19, 138, 99, 0.07);
+  --panel: #ffffff;
+  --panel-deep: #eef7f3;
+  --nav-bg: #ffffff;
+  --line: #d3ddda;
+  --line-soft: #e3e9e7;
+  --line-dash: #c3cdca;
+  --check-off: #9aa3a9;
+  --accent: #138a63;
+  --accent-rgb: 19, 138, 99;
+  --accent-light: #0f6f50;
+  --on-accent: #ffffff;
+  --text: #12181b;
+  --text-2: #4f5a60;
+  --text-3: #6f7a80;
+  --text-list: #3a4449;
+  --card-face: rgba(255, 255, 255, 0.92);
+}
+
+:root {
+  --font-body: 'Noto Sans TC', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-scale: 1;
+  font-size: calc(16px * var(--font-scale));
+}
+:root[data-font='s'] { --font-scale: 0.875; }
+:root[data-font='m'] { --font-scale: 1; }
+:root[data-font='l'] { --font-scale: 1.125; }
+:root[data-font='xl'] { --font-scale: 1.25; }

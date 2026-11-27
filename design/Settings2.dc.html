@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>設定 科技風 語言切換</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;color:inherit}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.grid{background-color:#0B0E10;background-image:linear-gradient(rgba(95,211,166,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(95,211,166,.05) 1px,transparent 1px);background-size:24px 24px}
+.nav{height:68px;display:flex;border-top:1px solid rgba(95,211,166,.2);background:#0D1114;padding:0 8px 8px}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:#9AA3A9;min-height:44px}
+.nav a.on{color:#5FD3A6;box-shadow:inset 0 2px 0 #5FD3A6}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lab{font-size:11px;letter-spacing:2px;color:#6F7A80;text-transform:uppercase}
+.seg{display:flex;padding:4px;border-radius:12px;background:#0F1417;border:1px solid #22302D}
+.seg button,.seg span{flex:1;height:40px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#9AA3A9;border-radius:9px;border:0;background:transparent;cursor:pointer}
+.on{background:rgba(95,211,166,.14)!important;color:#8FE3C1!important;font-weight:500;box-shadow:inset 0 0 0 1px rgba(95,211,166,.4)}
+.act{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#0F1417;border:1px solid #22302D;font-size:16px;min-height:52px}
+</style>
+</helmet>
+<div class="grid" style="width:390px;height:844px;display:flex;flex-direction:column;color:#ECEEEF;font-family:'Noto Sans TC','Inter',system-ui,sans-serif;overflow:hidden">
+  <div style="flex:1;padding:28px 20px 0;display:flex;flex-direction:column;gap:20px;overflow:hidden">
+    <div style="display:flex;flex-direction:column;gap:6px"><span class="mono" style="font-size:12px;letter-spacing:3px;color:#5FD3A6">SETTINGS</span><h1 style="margin:0;font-size:30px;font-weight:700;letter-spacing:-0.5px">{{t.title}}</h1></div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <span class="lab mono">{{t.lang}}</span>
+      <div class="seg">
+        <button class="{{zhOn}}" onClick="{{setZh}}">中文</button>
+        <button class="{{enOn}}" onClick="{{setEn}}">English</button>
+      </div>
+      <div style="font-size:13px;color:#9AA3A9;line-height:1.6">{{t.langHint}}</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <span class="lab mono">{{t.theme}}</span>
+      <div class="seg"><span>{{t.sys}}</span><span class="on">{{t.dark}}</span><span>{{t.light}}</span></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <span class="lab mono">{{t.font}}</span>
+      <div class="seg"><span>{{t.s1}}</span><span class="on">{{t.s2}}</span><span>{{t.s3}}</span><span>{{t.s4}}</span></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <span class="lab mono">{{t.data}}</span>
+      <div class="act"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:#5FD3A6"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span style="flex:1">{{t.exp}}</span></div>
+      <div class="act"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:#5FD3A6"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg><span style="flex:1">{{t.imp}}</span></div>
+      <div style="font-size:13px;color:#9AA3A9;line-height:1.6">{{t.dataHint}}</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <span class="lab mono">{{t.voice}}</span>
+      <div class="act" style="flex-direction:column;align-items:flex-start;gap:4px"><span>{{t.us}}</span><span style="font-size:13px;color:#9AA3A9">{{t.voiceHint}}</span></div>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Main">
+    <a href="Main2.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>{{t.n1}}</a>
+    <a href="Books2.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h5"/></svg>{{t.n2}}</a>
+    <a href="Review2.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h11a1 1 0 0 1 1 1v11"/></svg>{{t.n3}}</a>
+    <a href="Settings2.dc.html" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>{{t.n4}}</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const en = !!(this.state && this.state.lang === 'en');
+    const T = (a, b) => (en ? b : a);
+    return {
+      zhOn: en ? '' : 'on',
+      enOn: en ? 'on' : '',
+      setZh: () => this.setState({ lang: 'zh' }),
+      setEn: () => this.setState({ lang: 'en' }),
+      t: {
+        title: T('設定', 'Settings'),
+        lang: T('LANGUAGE 介面語言', 'LANGUAGE'),
+        langHint: T('中文：按鈕和說明用中文，單字同時顯示中文與英文釋義。', 'English: the interface is in English, and definitions show in English first. Chinese is hidden by default and can be revealed with one tap.'),
+        theme: T('THEME 外觀', 'THEME'),
+        sys: T('跟隨系統', 'System'),
+        dark: T('深色', 'Dark'),
+        light: T('淺色', 'Light'),
+        font: T('FONT SIZE 字體大小', 'FONT SIZE'),
+        s1: T('小', 'S'),
+        s2: T('標準', 'M'),
+        s3: T('大', 'L'),
+        s4: T('特大', 'XL'),
+        data: T('DATA 資料與備份', 'DATA & BACKUP'),
+        exp: T('匯出備份（JSON）', 'Export backup (JSON)'),
+        imp: T('匯入備份', 'Import backup'),
+        dataHint: T('資料只存在這支手機。換手機或電腦時，用備份檔搬資料。', 'Your data stays on this phone. Use a backup file to move it to another phone or computer.'),
+        voice: T('PRONUNCIATION 發音', 'PRONUNCIATION'),
+        us: T('美式發音', 'American English'),
+        voiceHint: T('沒有音檔時改用手機內建語音', 'Uses your phone voice when no audio file is available'),
+        n1: T('搜尋', 'Search'),
+        n2: T('單字本', 'Books'),
+        n3: T('複習', 'Review'),
+        n4: T('設定', 'Settings')
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
