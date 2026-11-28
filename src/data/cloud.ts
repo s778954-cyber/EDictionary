@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type CloudWord } from './db'
+import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from '../cloudConfig'
 
-const URL = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '') // 多貼了 /rest/v1/ 也沒關係
-const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
+const URL = (import.meta.env.VITE_SUPABASE_URL || SUPABASE_URL)?.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '') // 多貼了 /rest/v1/ 也沒關係
+const KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || SUPABASE_PUBLIC_KEY)?.trim()
 export const cloudConfigured = !!(URL && KEY)
 
 async function fetchWords(): Promise<CloudWord[]> {
