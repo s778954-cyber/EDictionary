@@ -1,28 +1,17 @@
 // 5 閃卡：點卡片翻面，再選「還不熟」或「記得了」。結果記在手機裡（記得了 → 過幾天再出現）。
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { BackButton, Highlight, Speaker, Syllables } from '../components/Common'
 import { useToast } from '../components/Toast'
 import { useSettings } from '../settings'
-import { db, isDue, recordReview, type EntryRec } from '../data/db'
-import { useBookEntries } from '../data/books'
+import { db, recordReview, type EntryRec } from '../data/db'
+import { useDeck } from '../data/deck'
 import { dictExamples, syllables } from '../data/dict'
 import { useDict } from '../data/entry'
 
 export default function Flashcard() {
-  const [params] = useSearchParams()
-  const bookId = params.get('book') ?? ''
-  const all = useBookEntries(bookId)
-  // 等複習紀錄讀好再決定牌組，不然還沒讀到的字會被當成「待複習」
-  const reviewList = useLiveQuery(() => db.reviews.toArray(), [])
-  // 開始時決定這一輪的牌，之後複習結果改變也不會讓牌跳掉
-  const [deck, setDeck] = useState<EntryRec[] | null>(null)
-  if (all && reviewList && !deck) {
-    const reviews = new Map(reviewList.map((r) => [r.entryId, r]))
-    const list = params.get('scope') === 'all' ? all : all.filter((e) => isDue(reviews.get(e.id)))
-    setDeck(list.length ? list : all)
-  }
+  const deck = useDeck()
   if (!deck) return null
   return <Cards deck={deck} />
 }

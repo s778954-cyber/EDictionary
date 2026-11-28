@@ -70,6 +70,8 @@ export function loadDict() {
   return loading
 }
 export const dictReady = () => words.length > 0
+/** 測驗的備用錯誤選項：最常用的單字（不含片語） */
+export const commonWords = (maxRank: number) => words.filter((w) => w.type === 'word' && w.rank <= maxRank)
 
 export const lookup = (text: string) => byText.get(norm(text))
 export const lemma = (text: string) => lemmaOf.get(norm(text))

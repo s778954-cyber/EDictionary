@@ -7,6 +7,7 @@ import Results from './pages/Results'
 import Detail from './pages/Detail'
 import PhraseDetail from './pages/PhraseDetail'
 import Flashcard from './pages/Flashcard'
+import Quiz from './pages/Quiz'
 import Books from './pages/Books'
 import BookDetail from './pages/BookDetail'
 import Import from './pages/Import'
@@ -31,6 +32,7 @@ export default function App() {
               <Route path="/word/:id" element={<Detail />} />
               <Route path="/phrase/:id" element={<PhraseDetail />} />
               <Route path="/flashcard" element={<Flashcard />} />
+              <Route path="/quiz" element={<Quiz />} />
               <Route path="/books" element={<Books />} />
               <Route path="/books/:id" element={<BookDetail />} />
               <Route path="/import" element={<Import />} />

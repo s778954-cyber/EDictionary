@@ -58,3 +58,7 @@
 :root[data-font='m'] { --font-scale: 1; }
 :root[data-font='l'] { --font-scale: 1.125; }
 :root[data-font='xl'] { --font-scale: 1.25; }
+
+/* 測驗答錯用的紅色（深色／淺色各一組） */
+:root, :root[data-theme='dark'] { --danger: #ff7a7a; --danger-rgb: 255, 122, 122; }
+:root[data-theme='light'] { --danger: #c93c3c; --danger-rgb: 201, 60, 60; }
