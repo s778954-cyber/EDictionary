@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
-  dictExamples, dictReady, exchangeForms, loadExamples, isVerbPhrase, loadDict, loadWordnet, lookup, mainPos, norm,
+  dictExamplePairs, dictReady, exchangeForms, loadExamples, isVerbPhrase, loadDict, loadWordnet, lookup, mainPos, norm,
   phraseForms, sortForms, syllables, wordnet, zhText, type Form,
 } from './dict'
 import { addExample, db, ensureEntry, setBooks, updateEntry, type EntryRec, type ExampleRec } from './db'
@@ -119,7 +119,7 @@ export function useOnlineExamples(view: EntryView | undefined, stored: ExampleRe
   const id = view?.id
   const saved = !!view?.rec
   const checked = !!view?.rec?.onlineChecked
-  const offline = view ? dictExamples(view.text).filter((x) => !stored.some((s) => s.text === x)) : []
+  const offline = view ? dictExamplePairs(view.text).filter((x) => !stored.some((s) => s.text === x.en)) : []
   const need = !!view && stored.length === 0 && offline.length === 0 && !checked
   useEffect(() => {
     if (!need || !view) return
@@ -131,8 +131,8 @@ export function useOnlineExamples(view: EntryView | undefined, stored: ExampleRe
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, need, saved])
-  if (offline.length) return offline
-  return found && found.id === id && !saved ? found.list : []
+  if (offline.length) return offline.map((x) => ({ text: x.en, zh: x.zh || undefined }))
+  return found && found.id === id && !saved ? found.list.map((text) => ({ text, zh: undefined as string | undefined })) : []
 }
 
 /** 存進單字本後，在背景連網補抓例句與音檔（只做一次；沒網路下次再試） */

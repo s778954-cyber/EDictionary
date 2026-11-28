@@ -201,17 +201,21 @@ export function syllables(word: string): string[] {
 }
 
 // ── 離線例句（Tatoeba，CC BY 2.0 FR），背景載入 ──
-let ex: Map<string, string[]> | null = null
-let exLoading: Promise<Map<string, string[]>> | null = null
+export type DictExample = { en: string; zh: string }
+let ex: Map<string, DictExample[]> | null = null
+let exLoading: Promise<Map<string, DictExample[]>> | null = null
 export function loadExamples() {
   exLoading ??= fetch(url('examples.tsv'))
     .then((r) => r.text())
     .then((txt) => {
-      const m = new Map<string, string[]>()
+      // 每行：字 \t 例句1 \t 翻譯1 \t 例句2 \t 翻譯2（沒有翻譯就是空的）
+      const m = new Map<string, DictExample[]>()
       for (const line of txt.split('\n')) {
         if (!line) continue
-        const [w, ...list] = line.split('\t')
-        m.set(w, list.filter(Boolean))
+        const [w, ...cols] = line.split('\t')
+        const list: DictExample[] = []
+        for (let i = 0; i < cols.length; i += 2) if (cols[i]) list.push({ en: cols[i], zh: cols[i + 1] ?? '' })
+        m.set(w, list)
       }
       ex = m
       return m
@@ -223,7 +227,8 @@ export function loadExamples() {
   return exLoading
 }
 /** 字典例句：先找這個字本身，沒有就找原形（ran → run） */
-export function dictExamples(text: string): string[] {
+export function dictExamplePairs(text: string): DictExample[] {
   const k = norm(text)
   return ex?.get(k) ?? ex?.get(lemmaOf.get(k) ?? '') ?? []
 }
+export const dictExamples = (text: string): string[] => dictExamplePairs(text).map((x) => x.en)

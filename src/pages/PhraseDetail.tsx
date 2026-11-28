@@ -82,7 +82,7 @@ export default function PhraseDetail() {
 
       <div className="stack">
         <span className="lab">{t('examples')}</span>
-        <ExampleList examples={d.examples} online={d.online} targets={targets} onDelete={deleteExample} bookLabel={bookLabel} />
+        <ExampleList key={String(showZh)} examples={d.examples} online={d.online} targets={targets} showZh={showZh} onDelete={deleteExample} onSaveZh={d.saveExZh} bookLabel={bookLabel} />
         <AddExample onAdd={d.addEx} />
       </div>
 

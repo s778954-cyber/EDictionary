@@ -19,7 +19,8 @@
 | 字典 | ECDICT（MIT），`scripts/build-dict.mjs` 在電腦上精簡＋用 OpenCC 轉台灣繁體，輸出 `public/dict/words.tsv` |
 | 同反義詞、衍生詞 | WordNet 3.1（npm `wordnet-db`，Princeton 授權，版權聲明在 `public/dict/NOTICE.txt`），輸出 `public/dict/wordnet.tsv` |
 | Excel／Word 匯入 | read-excel-file（.xlsx）＋自寫 CSV 讀取；mammoth（.docx，轉成 HTML 後表格當表格讀、段落用規則找字，`src/data/importText.ts`）。SheetJS 官方下載點在開發環境連不到、npm 上的舊版有已知漏洞，所以不用 |
-| 例句 | Tatoeba（CC BY 2.0 FR），`scripts/build-examples.mjs` 從英文句庫挑每字 1–2 句（7–10 字、用字簡單優先），輸出 `public/dict/examples.tsv`（2 MB，24,425 字＋5,028 片語），離線可用；沒有時才連網找 |
+| 例句 | Tatoeba（CC BY 2.0 FR），`scripts/build-examples.mjs` 從英文句庫挑每字 1–2 句（7–10 字、用字簡單優先），輸出 `public/dict/examples.tsv`（2.45 MB，24,425 字＋5,028 片語；有 Tatoeba 中文翻譯的句子優先，約 25% 有翻譯，OpenCC 轉台灣繁體），離線可用；沒有時才連網找 |
+| 例句核對 | LanguageTool 公開 API（`src/data/grammar.ts`），只在按「檢查例句」時送、每分鐘上限 20 次；要連網 |
 | 拆音節 | Hypher + hyphenation.en-us |
 | 發音 | 手機內建語音為主；Free Dictionary API 音檔只當加分（iPhone 實測 404） |
 | 離線／PWA | vite-plugin-pwa（字典 .tsv 也存進手機） |
@@ -48,7 +49,7 @@ Reid，程式新手。請用白話、簡單的方式說明；每一步先說明�
 | 0 UI 外殼 | 假資料做完 11 個畫面、中英切換、深色模式、字體大小 | ✅ 完成（2026-11-27 驗收） |
 | 1 資料實測 | ECDICT 大小與片語涵蓋率、WordNet、發音 API | ✅ 完成（2026-11-27） |
 | 2 核心功能 | 中英搜尋、單字與片語詳情、發音、情境單字本、待整理、例句欄、隱藏中文、Excel 匯入、PWA 離線、部署 | ✅ 完成（2026-11-28 Reid 試用：除閃卡一項外都沒問題） |
-| 3 加分功能 | 閃卡與測驗、Word／PDF／貼上匯入、例句核對、搜尋紀錄、JSON 備份 | 🚧 進行中（JSON 備份已驗收；Word／貼上匯入 Reid 決定不用、保留不動；測驗做完待驗收；PDF、例句核對、搜尋紀錄未開始） |
+| 3 加分功能 | 閃卡與測驗、Word／PDF／貼上匯入、例句核對、搜尋紀錄、JSON 備份 | 🚧 進行中（JSON 備份已驗收；Word／貼上匯入 Reid 決定不用、保留不動；測驗已驗收；例句中文翻譯＋例句核對做完待驗收；PDF、搜尋紀錄未開始） |
 
 ## 目前進度
 - **階段 0**：11 個畫面照草圖完成。依 Reid 驗收意見調整：首頁拿掉搜尋範例與「離線字典就緒」；隱藏中文改成語言切換旁的眼睛圖示；已在單字本的字不顯示加入鈕，改在音節下方用灰色小字列出所屬單字本；「我的例句」加「檢查例句」按鈕，按了才顯示結果。
@@ -76,9 +77,15 @@ Reid，程式新手。請用白話、簡單的方式說明；每一步先說明�
 
 - **階段 3 第三項：測驗（四選一）**（2026-11-28）：複習頁「測驗」→ 看英文選意思，一輪把牌組出完，結束顯示答對題數與答錯的字，可「再測一次」。錯誤選項優先用同一批字，不夠用你存過的字，再不夠用字典最常用 3000 名內的單字（排除人名、縮寫）。答對答錯和閃卡一樣記進複習紀錄。English 模式選項用英文釋義。程式在 `src/pages/Quiz.tsx`、`src/data/quiz.ts`；閃卡與測驗共用 `src/data/deck.ts` 決定牌組。Reid 試用 Word／貼上匯入後覺得手動輸入就好，功能保留不改。
 
+- **選單字本面板修正**（2026-11-28）：iPhone 上「加入單字本」面板的「完成」被底部導覽列蓋住（固定面板放在可捲動區塊裡的 Safari 問題）→ `BookPicker`、`NameSheet` 用 portal 放到 `document.body`。
+- **階段 3 第四項：例句中文翻譯＋例句核對**（2026-11-28）：
+  - 每句英文例句下面有中文翻譯，跟著眼睛一起隱藏（隱藏時顯示＊＊＊，點一下偷看那一句；English 模式預設隱藏）。翻譯來源：離線例句檔內建的 Tatoeba 翻譯（約 25%）；沒有的可點「＋ 中文翻譯」自己填，也能「修改」。字典來的例句一改翻譯就存成自己的一筆（`ExampleRec.zh`），JSON 備份會一起備份。`scripts/build-examples.mjs` 要多給 `eng-cmn_links.tsv`、`cmn_sentences.tsv`（用法寫在檔案開頭）。
+  - 「我的例句」的「檢查例句」改成真的用 LanguageTool 檢查文法（列出有問題的字與建議、英文說明）；仍會檢查有沒有用到目標字。要連網；離線、太頻繁、服務失敗都有提示。開發環境連不到 api.languagetool.org，只用模擬回應測過，真實 API 要在 iPhone 上驗收。
+  - 閃卡背面的例句目前沒有顯示翻譯。
+
 ## 下一步
 1. ~~閃卡要能加入新單字~~ ✅ 2026-11-28 已做：複習頁「選擇單字本」多了「全部單字（所有單字本）」並設為預設，新加的字一定在裡面、排最前面（`ALL_BOOKS` in `src/data/books.ts`）。也修了閃卡在複習紀錄還沒讀好就決定牌組的問題。說明給 Reid：首頁「已存單字」是全部字數，「待複習」會少掉按過「記得了」、還沒到期的字（1、3、7、14、30 天後再出現），所以 189 vs 188 是正常的。請 Reid 在 iPhone 確認。
-2. 階段 3 的 JSON 備份已驗收、測驗待 Reid 驗收；然後依 `docs/SPEC.md` 做階段 3：閃卡的測驗模式（四選一）、貼上文字／Word／PDF 匯入、例句核對（LanguageTool）、**JSON 備份匯出／匯入**（優先，手機資料只存在本機）。
+2. 階段 3 的 JSON 備份、測驗已驗收；例句中文翻譯＋例句核對待 Reid 驗收；然後依 `docs/SPEC.md` 做階段 3：閃卡的測驗模式（四選一）、貼上文字／Word／PDF 匯入、例句核對（LanguageTool）、**JSON 備份匯出／匯入**（優先，手機資料只存在本機）。
 3. 可選：雲端雙向同步（Supabase Auth 登入後可寫入；目前公開金鑰只能讀）。
 
 ## 給新對話的開發環境備註
