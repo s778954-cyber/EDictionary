@@ -323,3 +323,13 @@ button:disabled { opacity: 0.45; cursor: default; }
   font: inherit; font-size: 16px; line-height: 1.5; outline: 0;
 }
 .paste-box::placeholder { color: var(--text-2); }
+
+/* ── 12 測驗 ── */
+.quiz-opts { display: flex; flex-direction: column; gap: 10px; }
+.quiz-opt {
+  min-height: 56px; padding: 12px 16px; border-radius: 12px; text-align: left; font-size: 1rem; line-height: 1.4;
+  border: 1px solid var(--line); background: var(--panel); color: var(--text);
+}
+.quiz-opt.right { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.14); font-weight: 700; }
+.quiz-opt.wrong { border-color: var(--danger); background: rgba(var(--danger-rgb), 0.12); }
+.quiz-opt.dim { opacity: 0.45; }

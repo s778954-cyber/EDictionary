@@ -3,14 +3,12 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { IconCards, IconCheck, IconDown, IconNext } from '../components/Icons'
-import { useToast } from '../components/Toast'
 import { useSettings } from '../settings'
 import { ALL_BOOKS, useBookEntries, useBooks, useMemberships, useReviews, dueCount } from '../data/books'
 import { bookName } from '../helpers'
 
 export default function Review() {
   const { t, lang } = useSettings()
-  const toast = useToast()
   const books = useBooks()
   const ms = useMemberships()
   const reviews = useReviews()
@@ -72,14 +70,14 @@ export default function Review() {
           </div>
           <span className="chev"><IconNext /></span>
         </Link>
-        <button type="button" className="card" onClick={() => toast(t('comingSoon'))}>
-          <div className="ico-box dim"><IconCheck /></div>
+        <Link to={`/quiz?book=${bookId}&scope=${scope}`} className="card">
+          <div className="ico-box"><IconCheck /></div>
           <div className="grow stack" style={{ gap: 3 }}>
             <span className="title-17">{t('modeQuiz')}</span>
             <span className="sub">{t('modeQuizSub')}</span>
           </div>
           <span className="chev"><IconNext /></span>
-        </button>
+        </Link>
       </div>
 
       {n > 0 ? (
