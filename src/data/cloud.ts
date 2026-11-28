@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type CloudWord } from './db'
 
-const URL = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, '')
-const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
+const URL = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '') // 多貼了 /rest/v1/ 也沒關係
+const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
 export const cloudConfigured = !!(URL && KEY)
 
 async function fetchWords(): Promise<CloudWord[]> {
