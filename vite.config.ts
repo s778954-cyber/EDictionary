@@ -10,6 +10,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate', // 有新版本時自動更新
+      injectRegister: false, // 改在 src/main.tsx 自己註冊（切回 App 時也檢查新版）
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'EDictionary',

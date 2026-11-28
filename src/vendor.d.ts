@@ -1,3 +1,4 @@
+/// <reference types="vite-plugin-pwa/client" />
 // 沒有附型別的小套件，在這裡簡單宣告。
 declare module 'hypher' {
   export default class Hypher {
