@@ -5,7 +5,7 @@ import { Page } from '../components/Page'
 import { IconCards, IconCheck, IconDown, IconNext } from '../components/Icons'
 import { useToast } from '../components/Toast'
 import { useSettings } from '../settings'
-import { useBookEntries, useBooks, useMemberships, useReviews, dueCount } from '../data/books'
+import { ALL_BOOKS, useBookEntries, useBooks, useMemberships, useReviews, dueCount } from '../data/books'
 import { bookName } from '../helpers'
 
 export default function Review() {
@@ -14,13 +14,13 @@ export default function Review() {
   const books = useBooks()
   const ms = useMemberships()
   const reviews = useReviews()
-  // 預設選「有東西、最多待複習」的那本
+  // 可以選「全部單字」（預設，新加的字一定在裡面）或某一本
   const withItems = books.filter((b) => ms.some((m) => m.bookId === b.id))
   const [picked, setPicked] = useState<string | null>(null)
   const [scope, setScope] = useState<'due' | 'all'>('due')
-  const bookId = picked ?? withItems[0]?.id ?? ''
+  const bookId = picked ?? (withItems.length ? ALL_BOOKS : '')
   const entries = useBookEntries(bookId) ?? []
-  const book = books.find((b) => b.id === bookId)
+  const book = bookId === ALL_BOOKS ? { name: t('allWords') } : books.find((b) => b.id === bookId)
   const total = entries.length
   const due = dueCount(entries, reviews)
   const n = scope === 'due' ? due : total
@@ -41,11 +41,12 @@ export default function Review() {
         <h2 className="lab">{t('pickBook')}</h2>
         <div className="card accent select-card">
           <div className="grow stack" style={{ gap: 3 }}>
-            <span className="title-17">{bookName(book, lang)}</span>
+            <span className="title-17">{'id' in book ? bookName(book, lang) : book.name}</span>
             <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-2)' }}>{t('bookStats', { n: total, due })}</span>
           </div>
           <span className="chev"><IconDown /></span>
           <select aria-label={t('pickBook')} value={bookId} onChange={(e) => setPicked(e.target.value)}>
+            <option value={ALL_BOOKS}>{t('allWords')}</option>
             {withItems.map((b) => (
               <option key={b.id} value={b.id}>{bookName(b, lang)}</option>
             ))}

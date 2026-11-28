@@ -232,6 +232,7 @@ const zh = {
   merging: '整合中…',
   mergeDone: '已整合 {n} 個字（新建 {b} 本單字本）',
   mergeAllDone: '✓ 雲端單字都已在「我的情境本」裡',
+  allWords: '全部單字（所有單字本）',
 }
 
 export type Messages = Record<keyof typeof zh, string>
