@@ -36,8 +36,9 @@ export default function ImportPreview() {
       note = t('noteAlready', { book: b ? (b.kind === 'inbox' ? t('inboxName') : bookName(b, lang)) : '' })
     } else if (looksName) note = t('noteName')
     else if (lang === 'en' && d?.en) note = d.en
+    else if (r.weak && !d && !r.zh) note = t('noteGuess')
     else note = r.zh || (d ? d.zh.map((g) => g.text).join('；') : t('noteNotInDict'))
-    return { note, defaultOn: !inBook && !looksName }
+    return { note, defaultOn: !inBook && !looksName && !(r.weak && !d) }
   }
   const selected = rows.filter((r) => (off[r.key] === undefined ? info(r).defaultOn : !off[r.key]))
   const count = selected.length
