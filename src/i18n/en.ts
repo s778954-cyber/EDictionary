@@ -213,6 +213,11 @@ const en: Messages = {
   cloudEmpty: 'No words in the cloud yet. Run supabase/setup.sql in Supabase first.',
   syncNow: 'Sync',
   tapToShowZh: 'Tap to show Chinese',
+  mergeHint: '{n} cloud words are not in My books yet. Merge them to make one book per category — then look-up and flashcards all use the same place.',
+  mergeBtn: 'Merge',
+  merging: 'Merging…',
+  mergeDone: 'Merged {n} words ({b} new books)',
+  mergeAllDone: '✓ All cloud words are in My books',
 }
 
 export default en

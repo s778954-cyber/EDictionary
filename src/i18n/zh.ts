@@ -227,6 +227,11 @@ const zh = {
   cloudEmpty: '雲端還沒有單字。請先在 Supabase 執行 supabase/setup.sql。',
   syncNow: '同步',
   tapToShowZh: '點一下顯示中文',
+  mergeHint: '有 {n} 個雲端單字還沒放進「我的情境本」。整合後會依分類建立單字本，查字、閃卡複習都在同一個地方。',
+  mergeBtn: '整合',
+  merging: '整合中…',
+  mergeDone: '已整合 {n} 個字（新建 {b} 本單字本）',
+  mergeAllDone: '✓ 雲端單字都已在「我的情境本」裡',
 }
 
 export type Messages = Record<keyof typeof zh, string>

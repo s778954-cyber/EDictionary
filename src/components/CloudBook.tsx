@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useSettings } from '../settings'
-import { useCloudWords, type SyncState } from '../data/cloud'
+import { mergeCloudIntoBooks, useCloudWords, usePendingMerge, type SyncState } from '../data/cloud'
+import { useToast } from './Toast'
 import { entryPath, entryId, guessType } from '../data/entry'
 import { EyeToggle, Highlight, Speaker } from './Common'
 
@@ -16,6 +17,19 @@ export function CloudBook() {
   const [picked, setPicked] = useState<string | null>(null)
   const [showAll, setShowAll] = useState(false)
   const [flipped, setFlipped] = useState<Set<string>>(new Set())
+  const [merging, setMerging] = useState(false)
+  const toast = useToast()
+  const pending = usePendingMerge(words)
+  const merge = async () => {
+    if (!words?.length) return
+    setMerging(true)
+    try {
+      const r = await mergeCloudIntoBooks(words)
+      toast(t('mergeDone', { n: r.added, b: r.newBooks }))
+    } finally {
+      setMerging(false)
+    }
+  }
 
   const list = words ?? []
   const cats = [...new Set(list.map((w) => w.category || t('cloudOther')))].sort((a, b) => {
@@ -56,6 +70,19 @@ export function CloudBook() {
       </div>
 
       {state === 'off' && <p className="hint" style={{ margin: 0 }}>{t('cloudNotSetup')}</p>}
+
+      {pending !== undefined && list.length > 0 && (
+        <div className={pending ? 'inbox-card' : 'card'} style={{ padding: '12px 14px' }}>
+          <span className="grow sub" style={{ color: pending ? 'var(--text-list)' : undefined }}>
+            {pending ? t('mergeHint', { n: pending }) : t('mergeAllDone')}
+          </span>
+          {pending > 0 && (
+            <button type="button" className="pill-cta" disabled={merging} onClick={() => void merge()}>
+              {merging ? t('merging') : t('mergeBtn')}
+            </button>
+          )}
+        </div>
+      )}
 
       {cats.length > 0 && (
         <div className="filters" role="group" aria-label={t('cloudCategories')}>

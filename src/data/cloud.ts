@@ -2,7 +2,9 @@
 // 只用公開金鑰「讀」資料；新增單字用 scripts/import-words.mjs（見 README）。
 import { useCallback, useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, type CloudWord } from './db'
+import { addExample, createBook, db, type CloudWord, type EntryRec } from './db'
+import { loadDict } from './dict'
+import { entryId, guessType, recFromView, viewOf } from './entry'
 import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from '../cloudConfig'
 
 const URL = (import.meta.env.VITE_SUPABASE_URL || SUPABASE_URL)?.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '') // 多貼了 /rest/v1/ 也沒關係
@@ -51,4 +53,62 @@ export function useCloudWords() {
     void sync()
   }, [sync])
   return { words, syncedAt, state, sync }
+}
+
+// ── 整合進「我的情境本」 ──
+// 每個雲端分類（category）對應一本情境單字本（同名的就沿用，例如「工作」），
+// 字存成條目：中文用雲端的、詞性用雲端的、例句記成「匯入」。已經在那本的字會跳過。
+
+const typeOf = (w: CloudWord) => (w.type === '片語' ? 'phrase' : w.type === '單字' ? 'word' : guessType(w.english))
+
+/** 還沒放進對應單字本的雲端字數 */
+export function usePendingMerge(words: CloudWord[] | undefined) {
+  return useLiveQuery(async () => {
+    if (!words?.length) return 0
+    const books = await db.books.where('kind').equals('scenario').toArray()
+    const ms = await db.memberships.toArray()
+    const have = new Set(ms.map((m) => `${m.bookId}|${m.entryId}`))
+    return words.filter((w) => {
+      const b = books.find((x) => x.name.zh === w.category)
+      return !b || !have.has(`${b.id}|${entryId(w.english)}`)
+    }).length
+  }, [words])
+}
+
+export async function mergeCloudIntoBooks(words: CloudWord[]) {
+  await loadDict().catch(() => {}) // 字典載好才能補上英文釋義、詞形
+  const bookOf = new Map<string, string>()
+  let added = 0
+  let newBooks = 0
+  for (const w of words) {
+    const cat = w.category || '雲端'
+    if (!bookOf.has(cat)) {
+      const b = (await db.books.where('kind').equals('scenario').toArray()).find((x) => x.name.zh === cat)
+      if (b) bookOf.set(cat, b.id)
+      else {
+        bookOf.set(cat, await createBook(cat))
+        newBooks++
+      }
+    }
+    const bookId = bookOf.get(cat)!
+    const id = entryId(w.english)
+    const type = typeOf(w)
+    const rec = await db.entries.get(id)
+    if (!rec) {
+      const v = viewOf(id)
+      const base: EntryRec = v && v.type === type ? recFromView(v, 'import') : { id, text: w.english, type, pos: '', zh: '', en: '', source: 'import', createdAt: Date.now() }
+      if (w.chinese) {
+        base.zh = w.chinese
+        base.zhEdited = true
+      }
+      if (w.pos) base.pos = w.pos
+      await db.entries.put(base)
+    } else if (w.chinese && !rec.zhEdited) await db.entries.update(id, { zh: w.chinese, zhEdited: true })
+    if (w.example) await addExample(id, w.example, 'import')
+    if (!(await db.memberships.get([bookId, id]))) {
+      await db.memberships.put({ bookId, entryId: id, addedAt: Date.now() })
+      added++
+    }
+  }
+  return { added, newBooks }
 }
