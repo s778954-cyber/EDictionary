@@ -1,8 +1,10 @@
 // 11 設定：語言、外觀、字體、備份
+import { useRef } from 'react'
 import { Page } from '../components/Page'
 import { IconDownload, IconUpload } from '../components/Icons'
 import { useToast } from '../components/Toast'
 import { useSettings, type FontSize, type Lang, type ThemePref } from '../settings'
+import { downloadBackup, restoreBackup } from '../data/backup'
 import type { Messages } from '../i18n/zh'
 
 function Seg<T extends string>({ value, options, onPick }: { value: T; options: { v: T; label: string }[]; onPick: (v: T) => void }) {
@@ -20,7 +22,26 @@ function Seg<T extends string>({ value, options, onPick }: { value: T; options: 
 export default function Settings() {
   const { t, lang, theme, font, set } = useSettings()
   const toast = useToast()
-  const soon = () => toast(t('comingSoon'))
+  const file = useRef<HTMLInputElement>(null)
+  const doExport = async () => {
+    try {
+      const d = await downloadBackup()
+      toast(t('backupDone', { n: d.entries.length }))
+    } catch {
+      toast(t('backupFailed'))
+    }
+  }
+  const doImport = async (f?: File) => {
+    if (!f) return
+    try {
+      const r = await restoreBackup(await f.text())
+      toast(t('restoreDone', r))
+    } catch {
+      toast(t('restoreBad'))
+    } finally {
+      if (file.current) file.current.value = ''
+    }
+  }
   const opt = <T extends string>(v: T, k: keyof Messages) => ({ v, label: t(k) })
 
   return (
@@ -48,8 +69,9 @@ export default function Settings() {
 
       <div className="stack">
         <span className="lab">{t('data')}</span>
-        <button type="button" className="act" onClick={soon}><IconDownload size={20} /><span className="grow">{t('exportBackup')}</span></button>
-        <button type="button" className="act" onClick={soon}><IconUpload size={20} /><span className="grow">{t('importBackup')}</span></button>
+        <button type="button" className="act" onClick={doExport}><IconDownload size={20} /><span className="grow">{t('exportBackup')}</span></button>
+        <button type="button" className="act" onClick={() => file.current?.click()}><IconUpload size={20} /><span className="grow">{t('importBackup')}</span></button>
+        <input ref={file} type="file" accept=".json,application/json" className="vh" tabIndex={-1} aria-hidden="true" onChange={(e) => doImport(e.target.files?.[0])} />
         <div className="hint">{t('dataHint')}</div>
       </div>
 
