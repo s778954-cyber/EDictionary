@@ -76,7 +76,7 @@ export const lemma = (text: string) => lemmaOf.get(norm(text))
 export const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ')
 
 /** 中文顯示：每個詞性一行，例如「adj. 有信心的；有把握的」 */
-export const zhText = (zh: ZhGroup[]) => zh.map((g) => g.text).join('；')
+export const zhText = (zh: ZhGroup[]) => [...new Set(zh.flatMap((g) => g.text.split('；')))].join('；') // 不同詞性重複的意思只留一次
 export const mainPos = (zh: ZhGroup[]) => zh.find((g) => g.pos)?.pos ?? ''
 
 const isZh = (s: string) => /[㐀-鿿]/.test(s)
@@ -196,4 +196,32 @@ export const wordnet = (text: string) => wn?.get(norm(text))
 const hypher = new Hypher(english)
 export function syllables(word: string): string[] {
   return word.split('-').flatMap((part) => (part ? hypher.hyphenate(part) : []))
+}
+
+// ── 離線例句（Tatoeba，CC BY 2.0 FR），背景載入 ──
+let ex: Map<string, string[]> | null = null
+let exLoading: Promise<Map<string, string[]>> | null = null
+export function loadExamples() {
+  exLoading ??= fetch(url('examples.tsv'))
+    .then((r) => r.text())
+    .then((txt) => {
+      const m = new Map<string, string[]>()
+      for (const line of txt.split('\n')) {
+        if (!line) continue
+        const [w, ...list] = line.split('\t')
+        m.set(w, list.filter(Boolean))
+      }
+      ex = m
+      return m
+    })
+    .catch((err) => {
+      exLoading = null
+      throw err
+    })
+  return exLoading
+}
+/** 字典例句：先找這個字本身，沒有就找原形（ran → run） */
+export function dictExamples(text: string): string[] {
+  const k = norm(text)
+  return ex?.get(k) ?? ex?.get(lemmaOf.get(k) ?? '') ?? []
 }

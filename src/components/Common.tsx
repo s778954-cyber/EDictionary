@@ -63,7 +63,7 @@ export function Speaker({ text, audio, className = 'speaker', size = 20 }: { tex
         speak(text, audio)
       }}
     >
-      {className === 'row-speaker' ? <IconSpeakerSm size={size} /> : <IconSpeaker size={size} />}
+      {className.startsWith('speaker') ? <IconSpeaker size={size} /> : <IconSpeakerSm size={size} />}
     </button>
   )
 }

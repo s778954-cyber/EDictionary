@@ -210,7 +210,7 @@ const zh = {
   saveToInboxFrom: '從「{file}」存入：待整理',
   reviewNoBooks: '單字本裡還沒有字。先查字並加入單字本，或匯入 Excel。',
   nothingDue: '這本目前沒有待複習的字，可以選「全部」。',
-  credits: '字典資料：ECDICT（MIT 授權）；同反義詞：WordNet 3.1（Princeton University）；拆音節：Hypher。',
+  credits: '字典資料：ECDICT（MIT 授權）；同反義詞：WordNet 3.1（Princeton University）；拆音節：Hypher；例句：Tatoeba（CC BY 2.0 FR）。',
 
   // 雲端單字本
   cloudTab: '雲端單字本',

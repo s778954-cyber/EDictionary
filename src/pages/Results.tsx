@@ -32,6 +32,10 @@ export default function Results() {
     if (params.get('focus')) input.current?.focus()
   }, [params])
   const setQ = (v: string) => setParams({ q: v }, { replace: true })
+  // 輸入框自己記住正在打的字：注音、拼音選字時（composition）先不搜尋，
+  // 選好字才更新搜尋。不然每打一個注音畫面就重畫，選字會被打斷變成ㄕㄕㄡ。
+  const [text, setText] = useState(q)
+  const composing = useRef(false)
 
   const s = norm(q)
   // 自己存的（含連網補查、手動新增的）先比對，再接字典結果
@@ -72,9 +76,21 @@ export default function Results() {
           <label htmlFor="q" className="vh">
             {t('searchPlaceholder')}
           </label>
-          <input id="q" ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('searchPlaceholder')} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="search" />
-          {q && (
-            <button type="button" className="clear-btn" aria-label={t('clear')} onClick={() => { setQ(''); input.current?.focus() }}>
+          <input
+            id="q"
+            ref={input}
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value)
+              if (!composing.current) setQ(e.target.value)
+            }}
+            onCompositionStart={() => (composing.current = true)}
+            onCompositionEnd={(e) => {
+              composing.current = false
+              setQ(e.currentTarget.value)
+            }} placeholder={t('searchPlaceholder')} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="search" />
+          {text && (
+            <button type="button" className="clear-btn" aria-label={t('clear')} onClick={() => { setText(''); setQ(''); input.current?.focus() }}>
               <IconClose size={20} />
             </button>
           )}

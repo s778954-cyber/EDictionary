@@ -4,14 +4,14 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Page } from '../components/Page'
-import { BackButton, PhraseTag, Speaker } from '../components/Common'
+import { BackButton, EyeToggle, PhraseTag, Speaker } from '../components/Common'
 import { BookPicker, NameSheet } from '../components/BookPicker'
 import { useToast } from '../components/Toast'
 import { useSettings } from '../settings'
 import { db, deleteBook, INBOX, renameBook, setBooks, type EntryRec } from '../data/db'
 import { useBookEntries } from '../data/books'
 import { enrichOnline, entryPath } from '../data/entry'
-import { bookName } from '../helpers'
+import { bookName, useShowZh } from '../helpers'
 
 type F = 'all' | 'word' | 'phrase'
 
@@ -23,6 +23,9 @@ export default function BookDetail() {
   const [f, setF] = useState<F>('all')
   const [sorting, setSorting] = useState<EntryRec | null>(null)
   const [renaming, setRenaming] = useState(false)
+  // 隱藏中文：右上眼睛切換全部；隱藏時點某一條的＊＊＊可以單獨偷看
+  const [showZh, toggleZh] = useShowZh(lang)
+  const [peek, setPeek] = useState<Set<string>>(new Set())
   const book = useLiveQuery(() => db.books.get(id).then((b) => b ?? null), [id])
   const all = useBookEntries(id)
   const current = useLiveQuery(async (): Promise<string[] | null> => {
@@ -49,6 +52,7 @@ export default function BookDetail() {
           <span className="kicker" style={{ fontSize: '0.6875rem' }}>{inbox ? t('inboxLabel') : 'SCENARIO'}</span>
           <h1 style={{ fontSize: inbox ? '1.25rem' : '1.625rem', fontWeight: 700 }}>{inbox ? t('inboxName') : bookName(book, lang)}</h1>
         </div>
+        {all.length > 0 && <EyeToggle show={showZh} onToggle={() => { toggleZh(); setPeek(new Set()) }} />}
         {all.length > 0 && <Link to={`/flashcard?book=${book.id}`} className="btn-primary sm">{t('reviewThisBook')}</Link>}
       </div>
 
@@ -73,7 +77,22 @@ export default function BookDetail() {
                 <span className="w18">{e.text}</span>
                 {e.type === 'phrase' && <PhraseTag />}
               </span>
-              <span className="def">{lang === 'en' ? e.en || e.zh : e.zh || e.en}</span>
+              {showZh || peek.has(e.id) || (lang === 'en' && e.en) ? (
+                <span className="def">{lang === 'en' ? e.en || e.zh : e.zh || e.en}</span>
+              ) : (
+                <span
+                  className="def peek"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={t('tapToShowZh')}
+                  onClick={(ev) => {
+                    ev.preventDefault()
+                    setPeek(new Set(peek).add(e.id))
+                  }}
+                >
+                  {t('stars')}
+                </span>
+              )}
             </Link>
             {inbox ? (
               <button type="button" className="sort-btn" onClick={() => setSorting(e)}>{t('sortTo')}</button>

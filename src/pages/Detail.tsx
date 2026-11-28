@@ -203,6 +203,7 @@ export function ExampleList({
               </span>
               {label && <span><span className="tg">{label}</span></span>}
             </div>
+            <Speaker text={x.text} className="ex-speak" size={18} />
             {x.id !== undefined && (
               <button type="button" className="ex-del" aria-label={t('deleteExample')} onClick={() => x.id !== undefined && onDelete(x.id)}>
                 <IconClose size={16} />

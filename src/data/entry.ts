@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
-  dictReady, exchangeForms, isVerbPhrase, loadDict, loadWordnet, lookup, mainPos, norm,
+  dictExamples, dictReady, exchangeForms, loadExamples, isVerbPhrase, loadDict, loadWordnet, lookup, mainPos, norm,
   phraseForms, sortForms, syllables, wordnet, zhText, type Form,
 } from './dict'
 import { addExample, db, ensureEntry, setBooks, updateEntry, type EntryRec, type ExampleRec } from './db'
@@ -83,6 +83,7 @@ export function startDict() {
     },
   )
   loadWordnet().then(bump, () => {})
+  loadExamples().then(bump, () => {})
 }
 /** 字典載好、或 WordNet 載好時讓畫面重畫 */
 export function useDict() {
@@ -108,13 +109,18 @@ export function useEntry(id: string) {
   return { view, examples, bookIds, loading }
 }
 
-/** 還沒存的字：連網顯示幾句例句（不存）。已存的字：抓一次並存起來。 */
+/**
+ * 額外例句：先用離線例句（Tatoeba）；離線沒有、自己也沒存例句時，才連網找。
+ * 還沒存的字連網找到的只顯示不存；已存的字抓一次並存起來。
+ */
 export function useOnlineExamples(view: EntryView | undefined, stored: ExampleRec[]) {
   const [found, setFound] = useState<{ id: string; list: string[] } | null>(null)
+  useDict() // 離線例句載好時重畫
   const id = view?.id
   const saved = !!view?.rec
   const checked = !!view?.rec?.onlineChecked
-  const need = !!view && stored.length === 0 && !checked
+  const offline = view ? dictExamples(view.text).filter((x) => !stored.some((s) => s.text === x)) : []
+  const need = !!view && stored.length === 0 && offline.length === 0 && !checked
   useEffect(() => {
     if (!need || !view) return
     let stop = false
@@ -125,6 +131,7 @@ export function useOnlineExamples(view: EntryView | undefined, stored: ExampleRe
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, need, saved])
+  if (offline.length) return offline
   return found && found.id === id && !saved ? found.list : []
 }
 

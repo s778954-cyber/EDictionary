@@ -59,3 +59,8 @@ advertising or publicity pertaining to distribution of the software
 and/or database.  Title to copyright in this software, database and  
 any associated documentation shall at all times remain with  
 Princeton University and LICENSEE agrees to preserve same.  
+
+== Tatoeba (examples.tsv) — https://tatoeba.org/ ==
+examples.tsv 的英文例句選自 Tatoeba 語料庫（scripts/build-examples.mjs）。
+Sentences from Tatoeba (https://tatoeba.org), licensed under CC BY 2.0 FR
+(https://creativecommons.org/licenses/by/2.0/fr/). Sentences were filtered and selected; text is unchanged.

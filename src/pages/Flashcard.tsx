@@ -7,7 +7,8 @@ import { useToast } from '../components/Toast'
 import { useSettings } from '../settings'
 import { db, isDue, recordReview, type EntryRec } from '../data/db'
 import { useBookEntries, useReviews } from '../data/books'
-import { syllables } from '../data/dict'
+import { dictExamples, syllables } from '../data/dict'
+import { useDict } from '../data/entry'
 
 export default function Flashcard() {
   const [params] = useSearchParams()
@@ -31,7 +32,9 @@ function Cards({ deck }: { deck: EntryRec[] }) {
   const [i, setI] = useState(0)
   const [flipped, setFlipped] = useState(false)
   const e = deck[i]
-  const ex = useLiveQuery(() => (e ? db.examples.where('entryId').equals(e.id).first() : undefined), [e?.id])
+  const stored = useLiveQuery(() => (e ? db.examples.where('entryId').equals(e.id).first() : undefined), [e?.id])
+  useDict() // 離線例句載好時重畫
+  const exText = stored?.text ?? (e ? dictExamples(e.text)[0] : undefined)
   if (!e) {
     return (
       <main className="flash">
@@ -53,7 +56,7 @@ function Cards({ deck }: { deck: EntryRec[] }) {
   }
   const pad = (n: number) => String(n).padStart(2, '0')
   const parts = e.type === 'word' ? syllables(e.text) : []
-  const hl = ex && ex.text.toLowerCase().includes(e.text.toLowerCase()) ? e.text : undefined
+  const hl = exText && exText.toLowerCase().includes(e.text.toLowerCase()) ? e.text : undefined
 
   return (
     <main className="flash">
@@ -82,15 +85,20 @@ function Cards({ deck }: { deck: EntryRec[] }) {
                 {e.pos ? ` · ${e.pos}` : ''}
               </span>
               <span className="ans">{lang === 'en' ? e.en || e.zh : e.zh || e.en}</span>
-              {ex && (
+              {exText && (
                 <span className="ex">
-                  <Highlight text={ex.text} hl={hl} />
+                  <Highlight text={exText} hl={hl} />
                 </span>
               )}
             </>
           )}
         </button>
-        {!flipped && <Speaker text={e.text} audio={e.audio} className="speaker fcard-speaker" />}
+        {/* 正面：念單字；翻面後：念例句（沒有例句就念單字） */}
+        {!flipped ? (
+          <Speaker text={e.text} audio={e.audio} className="speaker fcard-speaker" />
+        ) : (
+          <Speaker text={exText ?? e.text} audio={exText ? undefined : e.audio} className="speaker fcard-speaker" />
+        )}
       </div>
 
       {flipped ? (

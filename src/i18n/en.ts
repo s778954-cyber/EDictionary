@@ -197,7 +197,7 @@ const en: Messages = {
   saveToInboxFrom: 'From "{file}" to: Inbox',
   reviewNoBooks: 'Your books are empty. Look up words and add them, or import an Excel file.',
   nothingDue: 'Nothing due in this book. Pick "All" to review everything.',
-  credits: 'Dictionary: ECDICT (MIT). Synonyms/antonyms: WordNet 3.1 (Princeton University). Syllables: Hypher.',
+  credits: 'Dictionary: ECDICT (MIT). Synonyms/antonyms: WordNet 3.1 (Princeton University). Syllables: Hypher. Example sentences: Tatoeba (CC BY 2.0 FR).',
 
   cloudTab: 'Cloud words',
   localTab: 'My books',

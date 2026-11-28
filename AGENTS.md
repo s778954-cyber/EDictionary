@@ -19,6 +19,7 @@
 | 字典 | ECDICT（MIT），`scripts/build-dict.mjs` 在電腦上精簡＋用 OpenCC 轉台灣繁體，輸出 `public/dict/words.tsv` |
 | 同反義詞、衍生詞 | WordNet 3.1（npm `wordnet-db`，Princeton 授權，版權聲明在 `public/dict/NOTICE.txt`），輸出 `public/dict/wordnet.tsv` |
 | Excel 匯入 | read-excel-file（.xlsx）＋自寫 CSV 讀取。SheetJS 官方下載點在開發環境連不到、npm 上的舊版有已知漏洞，所以不用 |
+| 例句 | Tatoeba（CC BY 2.0 FR），`scripts/build-examples.mjs` 從英文句庫挑每字 1–2 句（7–10 字、用字簡單優先），輸出 `public/dict/examples.tsv`（2 MB，24,425 字＋5,028 片語），離線可用；沒有時才連網找 |
 | 拆音節 | Hypher + hyphenation.en-us |
 | 發音 | 手機內建語音為主；Free Dictionary API 音檔只當加分（iPhone 實測 404） |
 | 離線／PWA | vite-plugin-pwa（字典 .tsv 也存進手機） |
@@ -66,6 +67,7 @@ Reid，程式新手。請用白話、簡單的方式說明；每一步先說明�
   - 順手做了「最近搜尋」（最近 8 個打開的字）；閃卡「記得了」會記錄，1、3、7、14、30 天後再出現。
   - 已知限制：ECDICT 的 confident 中文是「有信心的；有把握的」，搜「自信」排不到 confident；片語沒有英文釋義；拆音節偶爾不準（available → avail·able）。
 - **雲端單字本**（2026-11-27，Reid 要求，一次做完）：單字本頁上方分「雲端單字本｜我的情境本」兩頁。雲端頁依 category 分類按鈕、subcategory 分組，顯示英文、詞性、例句、小喇叭，中文點一下才顯示（右上眼睛可全部顯示）。188 筆資料在 `data/edictionary_words.json`。Supabase 專案 `rezygeemlmoeswrczict`（ap-southeast-2）已建好、188 筆已匯入，公開金鑰只有 SELECT 權限。網址與 publishable 公開金鑰寫在 `src/cloudConfig.ts`（Vercel 不必設環境變數，有設則優先）。目前雲端只讀，新增單字要改 JSON 再匯入。雲端頁有「整合」按鈕：把雲端字依 category 放進同名情境本（沒有就新建；「工作」併入原本那本），中文、詞性用雲端的，例句記為匯入，可重複按（只補新的）。在 App 裡查字加入的字只存在手機，不會上傳雲端。
+- **2026-11-28 Reid 試用回饋已修**：搜尋框注音選字被打斷（改成選完字才搜尋）；新字沒有例句（加離線 Tatoeba 例句）；例句旁加小喇叭；單字本內頁右上加眼睛可隱藏中文（點＊＊＊單獨偷看）；閃卡翻面後喇叭念例句；中文釋義去掉不同詞性重複的意思；新版自動更新。
 
 ## 下一步：Reid 驗收階段 2
 1. GitHub 網站 Settings → Pages → Source 選「GitHub Actions」（只設一次），之後推到 `main` 會自動部署。
