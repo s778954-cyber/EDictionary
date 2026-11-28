@@ -1,11 +1,17 @@
 // 從下方滑出的「選單字本」面板：可多選，也可以直接新增一本。
 // 草圖裡沒有這個畫面，沿用匯入預覽的勾選樣式。
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useSettings } from '../settings'
 import { useBooks } from '../data/books'
 import { createBook } from '../data/db'
 import { bookName } from '../helpers'
 import { IconCheck, IconPlus } from './Icons'
+
+/** 面板放到頁面最外層：iPhone Safari 上，放在可捲動區塊裡的固定面板會被底部導覽列蓋住 */
+function Overlay({ children }: { children: ReactNode }) {
+  return createPortal(children, document.body)
+}
 
 export function BookPicker({
   initial,
@@ -35,6 +41,7 @@ export function BookPicker({
   }
 
   return (
+    <Overlay>
     <div className="sheet-bg" role="presentation" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title ?? t('pickBooks')} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-grip" aria-hidden="true" />
@@ -68,6 +75,7 @@ export function BookPicker({
         <button type="button" className="btn-big" onClick={() => onSave(sel)}>{t('done')}</button>
       </div>
     </div>
+    </Overlay>
   )
 }
 
@@ -76,6 +84,7 @@ export function NameSheet({ title, initial = '', onClose, onSave }: { title: str
   const { t } = useSettings()
   const [name, setName] = useState(initial)
   return (
+    <Overlay>
     <div className="sheet-bg" role="presentation" onClick={onClose}>
       <form
         className="sheet"
@@ -95,5 +104,6 @@ export function NameSheet({ title, initial = '', onClose, onSave }: { title: str
         <button type="submit" className="btn-big" disabled={!name.trim()}>{t('save')}</button>
       </form>
     </div>
+    </Overlay>
   )
 }
