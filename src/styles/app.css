@@ -315,3 +315,11 @@ button:disabled { opacity: 0.45; cursor: default; }
 .ex-speak { width: 36px; height: 36px; margin: -8px -4px -8px 0; display: flex; align-items: center; justify-content: center; color: var(--accent); flex: none; }
 /* 單字本隱藏中文時的＊＊＊（點一下偷看） */
 .def.peek { color: var(--text-3); letter-spacing: 1px; }
+
+/* ── 8b 貼上文字 ── */
+.paste-box {
+  width: 100%; min-height: 220px; resize: vertical; border-radius: 14px; padding: 14px 16px;
+  background: var(--panel); border: 1px solid rgba(var(--accent-rgb), 0.55); color: var(--text);
+  font: inherit; font-size: 16px; line-height: 1.5; outline: 0;
+}
+.paste-box::placeholder { color: var(--text-2); }

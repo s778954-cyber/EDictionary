@@ -2,9 +2,9 @@
 // 欄位：英文、中文、詞性、例句、類型（單字／片語）。第一列是標題就照標題找欄位；沒有標題就照這個順序。
 import { norm } from './dict'
 
-export type ImportRow = { key: string; text: string; zh: string; pos: string; example: string; type: 'word' | 'phrase' }
+export type ImportRow = { key: string; text: string; zh: string; pos: string; example: string; type: 'word' | 'phrase'; weak?: boolean }
 
-const ALIASES: Record<keyof Omit<ImportRow, 'key'>, string[]> = {
+const ALIASES: Record<'text' | 'zh' | 'pos' | 'example' | 'type', string[]> = {
   text: ['英文', '單字', '单词', '片語', '單字/片語', 'english', 'word', 'phrase', 'vocabulary', 'term'],
   zh: ['中文', '意思', '中文意思', '翻譯', '解釋', 'chinese', 'meaning', 'translation'],
   pos: ['詞性', 'pos', 'part of speech'],
@@ -68,7 +68,26 @@ function parseCsv(text: string): string[][] {
   return rows
 }
 
+/** Word（.docx）：真正的表格當表格讀，其他段落交給文字分析 */
+async function readDocx(file: File): Promise<ImportRow[]> {
+  const mammoth = await import('mammoth')
+  const { value: html } = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() })
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  const out: ImportRow[] = []
+  const tables = [...doc.querySelectorAll('table')]
+  for (const tb of tables) {
+    out.push(...rowsFromTable([...tb.querySelectorAll('tr')].map((tr) => [...tr.querySelectorAll('th,td')].map((c) => c.textContent ?? ''))))
+    tb.remove()
+  }
+  const text = [...doc.body.querySelectorAll('p,li,h1,h2,h3,h4,h5,h6')].map((e) => e.textContent ?? '').join('\n')
+  const { rowsFromText } = await import('./importText')
+  const seen = new Set(out.map((r) => r.key))
+  for (const r of rowsFromText(text)) if (!seen.has(r.key)) out.push(r)
+  return out
+}
+
 export async function readImportFile(file: File): Promise<ImportRow[]> {
+  if (/\.docx$/i.test(file.name)) return readDocx(file)
   if (/\.(csv|tsv|txt)$/i.test(file.name)) return rowsFromTable(parseCsv((await file.text()).replace(/^﻿/, '')))
   const { readSheet } = await import('read-excel-file/browser')
   return rowsFromTable((await readSheet(file)) as unknown[][])

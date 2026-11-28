@@ -1,4 +1,4 @@
-// 8 匯入：Excel 在階段 2 可以用；Word、PDF、貼上文字在階段 3。
+// 8 匯入：Excel、Word（.docx）、貼上文字。PDF 還沒做。
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Page } from '../components/Page'
@@ -36,8 +36,8 @@ export default function Import() {
 
   const ways = [
     { Icon: IconTable, title: t('importExcel'), sub: t('importExcelSub'), note: t('importExcelNote'), go: () => file.current?.click() },
-    { Icon: IconDoc, title: t('importDoc'), sub: t('importDocSub'), note: t('importDocNote'), go: () => toast(t('comingSoon')) },
-    { Icon: IconClipboard, title: t('importPaste'), sub: t('importPasteSub'), note: t('importPasteNote'), go: () => toast(t('comingSoon')) },
+    { Icon: IconDoc, title: t('importDoc'), sub: t('importDocSub'), note: t('importDocNote'), go: () => file.current?.click() },
+    { Icon: IconClipboard, title: t('importPaste'), sub: t('importPasteSub'), note: t('importPasteNote'), go: () => nav('/import/paste') },
   ]
   return (
     <Page tab="books" className="g16">
@@ -46,7 +46,7 @@ export default function Import() {
         <h1 className="h1-sm">{t('importTitle')}</h1>
       </div>
       <p className="intro" style={{ margin: 0 }}>{t('importIntro')}</p>
-      <input ref={file} type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" className="vh" tabIndex={-1} aria-hidden="true" onChange={(e) => onFile(e.target.files?.[0])} />
+      <input ref={file} type="file" accept=".xlsx,.csv,.docx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/csv" className="vh" tabIndex={-1} aria-hidden="true" onChange={(e) => onFile(e.target.files?.[0])} />
       {ways.map(({ Icon, title, sub, note, go }) => (
         <button key={title} type="button" className="card col" disabled={busy} onClick={go}>
           <div className="row-h" style={{ gap: 12 }}>

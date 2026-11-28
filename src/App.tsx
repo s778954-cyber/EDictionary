@@ -11,6 +11,7 @@ import Books from './pages/Books'
 import BookDetail from './pages/BookDetail'
 import Import from './pages/Import'
 import ImportPreview from './pages/ImportPreview'
+import ImportPaste from './pages/ImportPaste'
 import Review from './pages/Review'
 import Settings from './pages/Settings'
 import { startDict } from './data/entry'
@@ -34,6 +35,7 @@ export default function App() {
               <Route path="/books/:id" element={<BookDetail />} />
               <Route path="/import" element={<Import />} />
               <Route path="/import/preview" element={<ImportPreview />} />
+              <Route path="/import/paste" element={<ImportPaste />} />
               <Route path="/review" element={<Review />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="*" element={<Navigate to="/" replace />} />
