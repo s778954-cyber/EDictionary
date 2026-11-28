@@ -24,7 +24,7 @@
 | 發音 | 手機內建語音為主；Free Dictionary API 音檔只當加分（iPhone 實測 404） |
 | 離線／PWA | vite-plugin-pwa（字典 .tsv 也存進手機） |
 | 雲端單字本 | Supabase（免費方案）`words` 表，建表與匯入用 `supabase/setup.sql`（由 `scripts/import-words.mjs --sql` 從 `data/edictionary_words.json` 產生）。App 用 REST 直接讀（不裝 supabase-js），公開金鑰只能讀（RLS），手機留一份副本（Dexie `cloudWords`）離線可看 |
-| 部署 | Vercel（主要，環境變數 `VITE_SUPABASE_URL`、`VITE_SUPABASE_ANON_KEY`）；GitHub Pages 也保留（`.github/workflows/deploy.yml`，雲端設定用 repo Variables，選填）。推到 `main` 兩邊都自動部署 |
+| 部署 | **GitHub Pages（Reid 實際在用）**：https://s778954-cyber.github.io/EDictionary/ ，推到 `main` 由 `.github/workflows/deploy.yml` 自動部署。Vercel 曾嘗試但沒完成（不需要；要用的話直接 Import、不填環境變數）。新版會自動更新（`src/main.tsx` 註冊 Service Worker，切回 App 也檢查） |
 
 ## 使用者
 Reid，程式新手。請用白話、簡單的方式說明；每一步先說明做什麼、為什麼，再動手；完成後告訴他怎麼在 iPhone 上驗收。直接給結論，不要每次等他追問。回覆用繁體中文。
@@ -47,8 +47,8 @@ Reid，程式新手。請用白話、簡單的方式說明；每一步先說明�
 | --- | --- | --- |
 | 0 UI 外殼 | 假資料做完 11 個畫面、中英切換、深色模式、字體大小 | ✅ 完成（2026-11-27 驗收） |
 | 1 資料實測 | ECDICT 大小與片語涵蓋率、WordNet、發音 API | ✅ 完成（2026-11-27） |
-| 2 核心功能 | 中英搜尋、單字與片語詳情、發音、情境單字本、待整理、例句欄、隱藏中文、Excel 匯入、PWA 離線、部署 | 🔍 做完，等 Reid 在 iPhone 驗收 |
-| 3 加分功能 | 閃卡與測驗、Word／PDF／貼上匯入、例句核對、搜尋紀錄、JSON 備份 | 未開始 |
+| 2 核心功能 | 中英搜尋、單字與片語詳情、發音、情境單字本、待整理、例句欄、隱藏中文、Excel 匯入、PWA 離線、部署 | ✅ 完成（2026-11-28 Reid 試用：除閃卡一項外都沒問題） |
+| 3 加分功能 | 閃卡與測驗、Word／PDF／貼上匯入、例句核對、搜尋紀錄、JSON 備份 | ⏭ 下一步（先做閃卡那一項） |
 
 ## 目前進度
 - **階段 0**：11 個畫面照草圖完成。依 Reid 驗收意見調整：首頁拿掉搜尋範例與「離線字典就緒」；隱藏中文改成語言切換旁的眼睛圖示；已在單字本的字不顯示加入鈕，改在音節下方用灰色小字列出所屬單字本；「我的例句」加「檢查例句」按鈕，按了才顯示結果。
@@ -58,7 +58,7 @@ Reid，程式新手。請用白話、簡單的方式說明；每一步先說明�
   3. 沒有反義詞就不顯示「≠ 反義」區塊。
   4. 片語的中文可以自己改（例如 to go 的「外帶」字典裡沒有）。
 - 其他實測事實：ECDICT 中文是簡體，要轉繁體；ECDICT 沒有 confidence、confidently 這類衍生詞，改用 WordNet；片語在 ECDICT 只有簡短中文，沒有英文釋義和例句；Hypher 18 個測試字 12 個完全正確。
-- **階段 2**（2026-11-27 做完，等驗收）：
+- **階段 2**（2026-11-27 做完，2026-11-28 Reid 試用通過）：
   - 字典：常用 3.5 萬字（實收 33,652 個原形；ran、colleagues 這類變化形從原形反查）＋ 16,949 個片語（片語裡每個字都在最常用 2,000 名內）。`words.tsv` 4.4 MB（實際下載壓縮後約 2.1 MB）＋ `wordnet.tsv` 0.75 MB，比原訂 3–4 MB 稍大。
   - 假資料 `src/data/mock.ts` 已刪除，11 個畫面都接真資料。第一次打開自動建好 4 本情境單字本（工作、日常生活、超市、餐廳）和「待整理」。
   - 草圖沒有、沿用既有樣式新增的：從下方滑出的「選單字本」面板（可多選、可直接新增一本）、待整理每條旁的「分類」鈕、單字本改名／刪除、「修改中文」（單字和片語都能改）、例句可刪、單字頁也有「+ 新增例句」、閃卡喇叭移到卡片右上角（按鈕不能放在可點的卡片裡）、新的 App 圖示（薄荷綠 E）。
@@ -69,10 +69,18 @@ Reid，程式新手。請用白話、簡單的方式說明；每一步先說明�
 - **雲端單字本**（2026-11-27，Reid 要求，一次做完）：單字本頁上方分「雲端單字本｜我的情境本」兩頁。雲端頁依 category 分類按鈕、subcategory 分組，顯示英文、詞性、例句、小喇叭，中文點一下才顯示（右上眼睛可全部顯示）。188 筆資料在 `data/edictionary_words.json`。Supabase 專案 `rezygeemlmoeswrczict`（ap-southeast-2）已建好、188 筆已匯入，公開金鑰只有 SELECT 權限。網址與 publishable 公開金鑰寫在 `src/cloudConfig.ts`（Vercel 不必設環境變數，有設則優先）。目前雲端只讀，新增單字要改 JSON 再匯入。雲端頁有「整合」按鈕：把雲端字依 category 放進同名情境本（沒有就新建；「工作」併入原本那本），中文、詞性用雲端的，例句記為匯入，可重複按（只補新的）。在 App 裡查字加入的字只存在手機，不會上傳雲端。
 - **2026-11-28 Reid 試用回饋已修**：搜尋框注音選字被打斷（改成選完字才搜尋）；新字沒有例句（加離線 Tatoeba 例句）；例句旁加小喇叭；單字本內頁右上加眼睛可隱藏中文（點＊＊＊單獨偷看）；閃卡翻面後喇叭念例句；中文釋義去掉不同詞性重複的意思；新版自動更新。
 
-## 下一步：Reid 驗收階段 2
-1. GitHub 網站 Settings → Pages → Source 選「GitHub Actions」（只設一次），之後推到 `main` 會自動部署。
-2. iPhone Safari 打開網站 → 分享 → 加入主畫面。
-3. 驗收：匯入現有 100 多個單字（Excel 欄位：英文、中文、詞性、例句、類型），在「待整理」分到情境本；開飛航模式後從主畫面打開，仍能查字、打開已存項目、播放發音。
-4. 通過後才開始階段 3（閃卡與測驗、Word／PDF／貼上匯入、例句核對、JSON 備份）。
+## 下一步
+1. **閃卡要能加入新單字（Reid 2026-11-28 提出，還沒做）**：他說「閃卡好像需要一個按鍵把新增的單字加進來」。新的對話開始時先問清楚他的意思再動手，可能是：
+   - (a) 在單字頁有「加入閃卡／複習」按鈕（目前閃卡只從某一本單字本抽題，新查的字要先加進單字本才會出現）；
+   - (b) 複習頁可以選「最近新增的字」或「全部單字本」當題目來源；
+   - (c) 閃卡進行中，新加進那本的字不會出現（牌組在開始時就固定了）。
+   相關程式：`src/pages/Review.tsx`（選本、範圍）、`src/pages/Flashcard.tsx`（牌組在開始時決定）、`src/data/db.ts` 的 `recordReview`／`isDue`。
+2. 然後依 `docs/SPEC.md` 做階段 3：閃卡的測驗模式（四選一）、貼上文字／Word／PDF 匯入、例句核對（LanguageTool）、**JSON 備份匯出／匯入**（優先，手機資料只存在本機）。
+3. 可選：雲端雙向同步（Supabase Auth 登入後可寫入；目前公開金鑰只能讀）。
 
-更新字典：下載 ECDICT 的 `ecdict.csv`，執行 `node scripts/build-dict.mjs 路徑/ecdict.csv`。
+## 給新對話的開發環境備註
+- 工作分支 `claude/nifty-edison-tznhpy`，每次做完同時推到 `main`（Reid 已同意）。
+- 雲端開發環境請用「EDictionary」環境（有開放 downloads.tatoeba.org、api.dictionaryapi.dev）。
+- Supabase 專案 `rezygeemlmoeswrczict`；若對話有 Supabase 工具可直接查表、改權限。
+- 重新產生資料：`node scripts/build-dict.mjs 路徑/ecdict.csv`（ECDICT 從 GitHub raw 下載）→ `node scripts/build-examples.mjs 路徑/eng_sentences.tsv`（Tatoeba）。雲端單字：改 `data/edictionary_words.json` → `node scripts/import-words.mjs --sql` → 把 `supabase/setup.sql` 貼到 Supabase SQL Editor。
+- 檢查：`npx tsc -b`、`npm run lint`、`npm run build`；畫面用 Playwright 測（`vite preview` 後跑）。
