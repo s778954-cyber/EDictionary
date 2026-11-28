@@ -17,6 +17,10 @@ create table if not exists public.words (
 -- 新增單字只能透過 SQL Editor 或用 secret（service_role）金鑰的匯入腳本。
 alter table public.words enable row level security;
 
+-- 不管建專案時有沒有勾「自動開放新資料表」，都明確開放「讀」
+grant usage on schema public to anon, authenticated;
+grant select on public.words to anon, authenticated;
+
 drop policy if exists "words are readable by everyone" on public.words;
 create policy "words are readable by everyone"
   on public.words for select
