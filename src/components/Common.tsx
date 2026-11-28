@@ -1,4 +1,5 @@
 // 幾個多個畫面共用的小元件。
+import { checkGrammar, type GrammarError, type GrammarIssue } from '../data/grammar'
 import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useSettings } from '../settings'
@@ -100,13 +101,14 @@ export function EyeToggle({ show, onToggle }: { show: boolean; onToggle: () => v
 
 /**
  * 我的例句 + 「檢查例句」按鈕。打完字（離開輸入框）就自動存在手機裡。
- * 按了才檢查：文法檢查之後（階段 3）會用 LanguageTool（有次數限制、禁止自動送出，所以一定要手動按）。
- * 現在文法結果還是示意；「有沒有用到目標字」是真的比對（含變化形）。
+ * 按了才檢查：文法用 LanguageTool（要連網；有次數限制、禁止自動送出，所以一定要手動按）。
+ * 「有沒有用到目標字」是離線比對（含變化形）。
  */
 export function MySentence({ initial, targets, phrase, onSave }: { initial: string; targets: string[]; phrase?: boolean; onSave: (text: string) => void }) {
   const { t } = useSettings()
   const [text, setText] = useState(initial)
   const [checked, setChecked] = useState(false)
+  const [gram, setGram] = useState<'loading' | GrammarIssue[] | GrammarError>('loading')
   const low = text.toLowerCase()
   const used = targets.find((w) => low.includes(w.toLowerCase()))
   return (
@@ -124,12 +126,29 @@ export function MySentence({ initial, targets, phrase, onSave }: { initial: stri
         onBlur={() => text !== initial && onSave(text.trim())}
       />
       {!checked ? (
-        <button type="button" className="check-btn" disabled={!text.trim()} onClick={() => setChecked(true)}>
+        <button
+          type="button"
+          className="check-btn"
+          disabled={!text.trim()}
+          onClick={() => {
+            setChecked(true)
+            setGram('loading')
+            checkGrammar(text.trim()).then(setGram, (e) => setGram(e === 'offline' || e === 'limit' ? e : 'fail'))
+          }}
+        >
           {t('checkSentence')}
         </button>
       ) : (
         <div className="check">
-          <div>{t('chkGrammar')}</div>
+          {gram === 'loading' && <div>{t('chkLoading')}</div>}
+          {typeof gram === 'string' && gram !== 'loading' && <div className="warn">{t(gram === 'offline' ? 'chkOffline' : gram === 'limit' ? 'chkLimit' : 'chkFail')}</div>}
+          {Array.isArray(gram) && !gram.length && <div>{t('chkGrammar')}</div>}
+          {Array.isArray(gram) && gram.map((g, i) => (
+            <div key={i} className="warn">
+              ✗ {g.bad ? <b>{g.bad}</b> : null}{g.fixes.length ? ` → ${g.fixes.join(' / ')}` : ''}
+              <div className="chk-msg">{g.message}</div>
+            </div>
+          ))}
           <div className={used ? '' : 'warn'}>
             {used ? t(phrase ? 'chkPhrase' : 'chkWord', { word: used }) : t(phrase ? 'chkPhraseMissing' : 'chkWordMissing', { word: targets[0] })}
           </div>
@@ -172,7 +191,7 @@ export function AddExample({ onAdd }: { onAdd: (text: string) => void }) {
 }
 
 /** 中文釋義可以自己改（例如 to go 的「外帶」字典裡沒有） */
-export function EditableZh({ value, onSave, onCancel }: { value: string; onSave: (v: string) => void; onCancel: () => void }) {
+export function EditableZh({ value, onSave, onCancel, id = 'zhedit', label, placeholder }: { value: string; onSave: (v: string) => void; onCancel: () => void; id?: string; label?: string; placeholder?: string }) {
   const { t } = useSettings()
   const [text, setText] = useState(value)
   return (
@@ -183,8 +202,8 @@ export function EditableZh({ value, onSave, onCancel }: { value: string; onSave:
         onSave(text.trim())
       }}
     >
-      <label htmlFor="zhedit" className="vh">{t('editZh')}</label>
-      <textarea id="zhedit" className="mine" autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder={t('zhPlaceholder')} />
+      <label htmlFor={id} className="vh">{label ?? t('editZh')}</label>
+      <textarea id={id} className="mine" autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder ?? t('zhPlaceholder')} />
       <div className="row-h" style={{ justifyContent: 'flex-end' }}>
         <button type="button" className="check-btn" onClick={onCancel}>{t('cancel')}</button>
         <button type="submit" className="btn-primary sm">{t('save')}</button>

@@ -7,7 +7,7 @@ import { BookPicker } from '../components/BookPicker'
 import { IconBook, IconClose, IconPlus } from '../components/Icons'
 import { useToast } from '../components/Toast'
 import { useSettings } from '../settings'
-import { addExample, deleteExample, ensureEntry, pushRecent, updateEntry, type Book } from '../data/db'
+import { addExample, deleteExample, ensureEntry, setExampleZh, pushRecent, updateEntry, type Book } from '../data/db'
 import { useBooks } from '../data/books'
 import { entryPath, recFromView, saveToBooks, useEntry, useOnlineExamples, type EntryView } from '../data/entry'
 import { bookName, useShowZh } from '../helpers'
@@ -55,6 +55,13 @@ export function useDetail(id: string) {
       if (!view) return
       await ensure(view)
       await addExample(view.id, ex, 'mine')
+    },
+    /** 存例句的中文翻譯：已存的例句直接改；字典或連網來的例句還沒存，就連同翻譯存成一筆 */
+    saveExZh: async (x: { id?: number; text: string }, zh: string) => {
+      if (!view) return
+      await ensure(view)
+      if (x.id !== undefined) await setExampleZh(x.id, zh)
+      else await addExample(view.id, x.text, 'online', undefined, zh)
     },
     saveBooks: async (ids: string[]) => {
       if (!view) return
@@ -145,7 +152,7 @@ export default function Detail() {
 
       <div className="stack">
         <span className="lab">{t('example')}</span>
-        <ExampleList examples={d.examples} online={d.online} targets={targets} onDelete={deleteExample} />
+        <ExampleList key={String(showZh)} examples={d.examples} online={d.online} targets={targets} showZh={showZh} onDelete={deleteExample} onSaveZh={d.saveExZh} />
         <AddExample onAdd={d.addEx} />
       </div>
 
@@ -173,34 +180,65 @@ export default function Detail() {
   )
 }
 
-/** 例句清單：自己寫的、匯入的可以刪；連網抓的也可以刪 */
+/** 例句清單：英文下面有中文翻譯（跟著眼睛隱藏）；自己寫的、匯入的、連網抓的可以刪 */
 export function ExampleList({
   examples,
   online,
   targets,
+  showZh,
   onDelete,
+  onSaveZh,
   bookLabel,
 }: {
-  examples: { id?: number; text: string; bookId?: string }[]
-  online: string[]
+  examples: { id?: number; text: string; zh?: string; bookId?: string }[]
+  online: { text: string; zh?: string }[]
   targets: string[]
+  showZh: boolean
   onDelete: (id: number) => void
+  onSaveZh: (x: { id?: number; text: string }, zh: string) => void
   bookLabel?: (bookId?: string) => string | undefined
 }) {
   const { t } = useSettings()
-  const list = [...examples, ...online.map((text) => ({ text, id: undefined, bookId: undefined }))]
+  const [editing, setEditing] = useState<string | null>(null) // 正在改翻譯的那句（用英文當識別）
+  const [peek, setPeek] = useState<Set<string>>(new Set()) // 隱藏時點一下偷看的
+  const list = [...examples, ...online.map((o) => ({ text: o.text, zh: o.zh, id: undefined, bookId: undefined }))]
   if (!list.length) return <p className="hint" style={{ margin: 0 }}>{t('noExamples')}</p>
   const hl = (s: string) => targets.find((w) => s.toLowerCase().includes(w.toLowerCase()))
   return (
     <div className="stack g8">
       {list.map((x, i) => {
         const label = bookLabel?.(x.bookId)
+        const open = showZh || peek.has(x.text)
         return (
           <div key={x.id ?? `o${i}`} className="panel tight example-row">
             <div className="grow stack g8">
               <span className="example" style={{ lineHeight: 1.5 }}>
                 <Highlight text={x.text} hl={hl(x.text)} />
               </span>
+              {editing === x.text ? (
+                <EditableZh
+                  id={`exzh${i}`}
+                  value={x.zh ?? ''}
+                  label={t('exZhLabel')}
+                  placeholder={t('exZhPlaceholder')}
+                  onCancel={() => setEditing(null)}
+                  onSave={(zh) => {
+                    onSaveZh(x, zh)
+                    setEditing(null)
+                  }}
+                />
+              ) : x.zh ? (
+                open ? (
+                  <span className="ex-zh">
+                    {x.zh}
+                    <button type="button" className="link-btn" onClick={() => setEditing(x.text)}>{t('editExZh')}</button>
+                  </span>
+                ) : (
+                  <button type="button" className="ex-zh masked" aria-label={t('showZh')} onClick={() => setPeek(new Set(peek).add(x.text))}>{t('stars')}</button>
+                )
+              ) : (
+                <button type="button" className="link-btn ex-zh-add" onClick={() => setEditing(x.text)}>{t('addExZh')}</button>
+              )}
               {label && <span><span className="tg">{label}</span></span>}
             </div>
             <Speaker text={x.text} className="ex-speak" size={18} />

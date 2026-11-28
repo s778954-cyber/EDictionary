@@ -34,6 +34,7 @@ export type ExampleRec = {
   entryId: string
   text: string
   source: 'online' | 'mine' | 'import'
+  zh?: string // 這句的中文翻譯（可自己補、可改）
   bookId?: string
   createdAt: number
 }
@@ -135,14 +136,15 @@ export async function updateEntry(id: string, patch: Partial<EntryRec>) {
 }
 
 // ── 例句 ──
-export async function addExample(entryId: string, text: string, source: ExampleRec['source'], bookId?: string) {
+export async function addExample(entryId: string, text: string, source: ExampleRec['source'], bookId?: string, zh?: string) {
   const t = text.trim()
   if (!t) return
   const dup = await db.examples.where('entryId').equals(entryId).filter((x) => x.text === t).count()
   if (dup) return
-  await db.examples.add({ entryId, text: t, source, bookId, createdAt: Date.now() })
+  await db.examples.add({ entryId, text: t, source, bookId, zh: zh?.trim() || undefined, createdAt: Date.now() })
 }
 export const deleteExample = (id: number) => db.examples.delete(id)
+export const setExampleZh = (id: number, zh: string) => db.examples.update(id, { zh: zh.trim() || undefined })
 
 // ── 複習 ──
 const DAY = 24 * 60 * 60 * 1000
