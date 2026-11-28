@@ -2,7 +2,8 @@
 
 個人英文字典 PWA（iPhone 優先）。規格見 `docs/SPEC.md`，畫面草圖見 `design/`，給 AI 助手的說明見 `CLAUDE.md`／`AGENTS.md`。
 
-## 目前進度：階段 2（核心功能）做完，等驗收
+## 目前進度：階段 2 完成，接著做閃卡加新字與階段 3
+網站：https://s778954-cyber.github.io/EDictionary/
 
 ## 在電腦上跑起來
 需要 Node.js 22.13 以上。

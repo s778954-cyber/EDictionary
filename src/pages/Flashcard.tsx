@@ -6,7 +6,7 @@ import { BackButton, Highlight, Speaker, Syllables } from '../components/Common'
 import { useToast } from '../components/Toast'
 import { useSettings } from '../settings'
 import { db, isDue, recordReview, type EntryRec } from '../data/db'
-import { useBookEntries, useReviews } from '../data/books'
+import { useBookEntries } from '../data/books'
 import { dictExamples, syllables } from '../data/dict'
 import { useDict } from '../data/entry'
 
@@ -14,10 +14,12 @@ export default function Flashcard() {
   const [params] = useSearchParams()
   const bookId = params.get('book') ?? ''
   const all = useBookEntries(bookId)
-  const reviews = useReviews()
+  // 等複習紀錄讀好再決定牌組，不然還沒讀到的字會被當成「待複習」
+  const reviewList = useLiveQuery(() => db.reviews.toArray(), [])
   // 開始時決定這一輪的牌，之後複習結果改變也不會讓牌跳掉
   const [deck, setDeck] = useState<EntryRec[] | null>(null)
-  if (all && !deck) {
+  if (all && reviewList && !deck) {
+    const reviews = new Map(reviewList.map((r) => [r.entryId, r]))
     const list = params.get('scope') === 'all' ? all : all.filter((e) => isDue(reviews.get(e.id)))
     setDeck(list.length ? list : all)
   }

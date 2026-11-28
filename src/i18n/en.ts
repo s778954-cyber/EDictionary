@@ -222,6 +222,7 @@ const en: Messages = {
   merging: 'Merging…',
   mergeDone: 'Merged {n} words ({b} new books)',
   mergeAllDone: '✓ All cloud words are in My books',
+  allWords: 'All words (every book)',
 }
 
 export default en
