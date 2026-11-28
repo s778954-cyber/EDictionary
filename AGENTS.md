@@ -65,7 +65,7 @@ Reid，程式新手。請用白話、簡單的方式說明；每一步先說明�
   - 存進單字本時背景連網抓一次例句和音檔；音檔抓不到（常見）就用手機內建美式語音。
   - 順手做了「最近搜尋」（最近 8 個打開的字）；閃卡「記得了」會記錄，1、3、7、14、30 天後再出現。
   - 已知限制：ECDICT 的 confident 中文是「有信心的；有把握的」，搜「自信」排不到 confident；片語沒有英文釋義；拆音節偶爾不準（available → avail·able）。
-- **雲端單字本**（2026-11-27，Reid 要求，一次做完）：單字本頁上方分「雲端單字本｜我的情境本」兩頁。雲端頁依 category 分類按鈕、subcategory 分組，顯示英文、詞性、例句、小喇叭，中文點一下才顯示（右上眼睛可全部顯示）。188 筆資料在 `data/edictionary_words.json`。需要 Reid 自己建 Supabase 專案、執行 `supabase/setup.sql`、在 Vercel 匯入專案並填兩個環境變數（步驟見 README）。目前雲端只讀，新增單字要改 JSON 再匯入。
+- **雲端單字本**（2026-11-27，Reid 要求，一次做完）：單字本頁上方分「雲端單字本｜我的情境本」兩頁。雲端頁依 category 分類按鈕、subcategory 分組，顯示英文、詞性、例句、小喇叭，中文點一下才顯示（右上眼睛可全部顯示）。188 筆資料在 `data/edictionary_words.json`。Supabase 專案 `rezygeemlmoeswrczict`（ap-southeast-2）已建好、188 筆已匯入，公開金鑰只有 SELECT 權限。網址與 publishable 公開金鑰寫在 `src/cloudConfig.ts`（Vercel 不必設環境變數，有設則優先）。目前雲端只讀，新增單字要改 JSON 再匯入。
 
 ## 下一步：Reid 驗收階段 2
 1. GitHub 網站 Settings → Pages → Source 選「GitHub Actions」（只設一次），之後推到 `main` 會自動部署。

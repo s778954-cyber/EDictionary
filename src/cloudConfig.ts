@@ -4,4 +4,4 @@
 // ⚠️ 只能放 publishable / anon 公開金鑰，絕對不要放 secret / service_role 金鑰。
 // 若在 Vercel 或 .env.local 設了 VITE_SUPABASE_URL、VITE_SUPABASE_ANON_KEY，會優先用那邊的值。
 export const SUPABASE_URL = 'https://rezygeemlmoeswrczict.supabase.co'
-export const SUPABASE_PUBLIC_KEY = ''
+export const SUPABASE_PUBLIC_KEY = 'sb_publishable_EP63nY7ES5kOdZ65LTsmRw_bHe_vZAz'

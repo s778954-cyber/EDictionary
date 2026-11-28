@@ -19,6 +19,7 @@ alter table public.words enable row level security;
 
 -- 不管建專案時有沒有勾「自動開放新資料表」，都明確開放「讀」
 grant usage on schema public to anon, authenticated;
+revoke all on public.words from anon, authenticated;
 grant select on public.words to anon, authenticated;
 
 drop policy if exists "words are readable by everyone" on public.words;
