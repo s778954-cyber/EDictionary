@@ -43,6 +43,7 @@ const LABEL = {
   example: /^(課堂|延伸|額外|更多|新)?(句型|例句)\d*$/,
 }
 const QUIZ_HEAD = /測驗|測試|考題|練習題|小考|quiz/i
+const VOCAB_SEC = /單字|片語|詞彙解析|vocab/i
 
 /** 「標籤：內容」→ [標籤, 內容]；不是就回傳 null */
 function splitLabel(text: string): [string, string] | null {
@@ -72,7 +73,7 @@ function parseHead(b: Block): { text: string; pos: string; zh: string } | null {
   if (!b.strong || hasZh(b.strong.split(/[（(]/)[0])) return null
   const text = b.text.replace(/^\d+[.)、]\s*/, '')
   const m = text.match(/^([A-Za-z][A-Za-z0-9'’ \-./!?]*?)\s*[（(]([^)）]{1,20})[)）]\s*[-–:：]?\s*(.*)$/)
-  if (m && /^[a-z .\/&,]+$/i.test(m[2]) && hasZh(m[3])) return { text: m[1].trim().replace(/’/g, "'"), pos: m[2].trim(), zh: m[3].trim() }
+  if (m && /^[a-z .\/&,()]+$/i.test(m[2]) && hasZh(m[3])) return { text: m[1].trim().replace(/’/g, "'"), pos: m[2].trim(), zh: m[3].trim().replace(/[：:]\s*$/, '') }
   const m2 = text.match(/^([A-Za-z][A-Za-z0-9'’ \-./!?]*?)\s*[-–:：｜|]\s*([^A-Za-z].*[㐀-鿿].*)$/)
   // 沒有粗體的純文字（手機複製貼上）不接受「英文：中文」，免得把「Reid：…」當成單字
   if (m2 && !(b.plain && /[:：]/.test(text.slice(m2[1].length, m2[1].length + 3)))) return { text: m2[1].trim().replace(/’/g, "'"), pos: '', zh: m2[2].trim() }
@@ -106,6 +107,7 @@ function parseBlocks(blocks: Block[], fileName: string): Omit<LessonRec, 'id' | 
   const questions: LessonQ[] = []
   let sec: LessonSection | null = null
   let word: LessonWord | null = null
+  let sameLine: LessonWord[] = []
   let exMode = false // 剛看到「延伸例句：」這種空標籤，下面幾行都是例句
   let quiz = false
   let q: LessonQ | null = null
@@ -139,13 +141,25 @@ function parseBlocks(blocks: Block[], fileName: string): Omit<LessonRec, 'id' | 
       continue
     }
 
-    const head = parseHead(b)
-    if (head) {
-      word = { entryId: norm(head.text), text: head.text, pos: head.pos, zh: head.zh, examples: [] }
-      if (!words.some((w) => w.entryId === word!.entryId)) words.push(word)
+    // 一行兩個字：「Frustrated (adj.) 挫敗的 vs. Irritated (adj.) 煩躁的：」
+    const parts = /\s+vs\.?\s+[A-Za-z]/i.test(text) ? text.split(/\s+vs\.?\s+/i) : [text]
+    const heads = parts
+      .map((p) => parseHead(parts.length > 1 ? { ...b, text: p, strong: b.strong || p.split(/[（(]/)[0] } : b))
+      .filter((h): h is NonNullable<typeof h> => !!h)
+    if (heads.length) {
+      sameLine = []
+      for (const head of heads) {
+        word = words.find((w) => w.entryId === norm(head.text)) ?? null
+        if (!word) {
+          word = { entryId: norm(head.text), text: head.text, pos: head.pos, zh: head.zh, examples: [] }
+          words.push(word)
+        }
+        sameLine.push(word)
+      }
       exMode = false
-      if (sec) vocabSecs.add(sec)
-      continue
+      // 標題像「單字解析專區」的段落整段是單字區，不放進課堂內容；其他段落（如核心主題）裡的字照收，內容也保留
+      if (sec && VOCAB_SEC.test(sec.title) && !/主題/.test(sec.title)) vocabSecs.add(sec)
+      if (!sec || vocabSecs.has(sec)) continue
     }
 
     const lab = splitLabel(text)
@@ -164,6 +178,16 @@ function parseBlocks(blocks: Block[], fileName: string): Omit<LessonRec, 'id' | 
     if (word && exMode) {
       const ex = parseExample(text, b.em)
       if (ex) { word.examples.push(ex); continue }
+    }
+    // 沒有標籤的說明行：「用於表達非常高興的心情（例：I am delighted that…）」→ 例句＋解析
+    if (word && !heads.length) {
+      const exm = text.match(/[（(]\s*例\s*[：:]\s*(.+?)[)）]\s*[。.]?\s*$/)
+      const ex = exm ? parseExample(exm[1], '') : null
+      if (ex && !word.examples.some((x) => x.en === ex.en)) word.examples.push({ ...ex, fromClass: true })
+      // 同一行的兩個字（A vs. B）共用這段說明
+      for (const w of sameLine.includes(word) ? sameLine : [word]) {
+        if (!w.note && (exm || b.tag === 'li')) w.note = text.replace(exm?.[0] ?? '', '').replace(/[。.]\s*$/, '').trim()
+      }
     }
     if (word && sec && vocabSecs.has(sec)) continue // 單字區裡其他說明行，略過
 
@@ -209,16 +233,99 @@ export async function readLessonFile(file: File) {
   return parseLessonText(await file.text(), file.name)
 }
 
+
+// ── 表格（單字｜詞性｜課堂語境｜中文與解析）──
+type Row = { text: string; pos: string; zh: string; context?: string; note?: string }
+const POS_RE = /^(?:(?:adj|adv|n|v|phr|prep|conj|pron|v\. phr|phr\. v)\.\s*(?:\(\s*(?:adj|adv|n|v)\.\s*\))?\s*[/／]?\s*)+$/i
+
+/** 「難堪的、尷尬的指因某事…」→ 中文意思＋解析 */
+function splitMeaning(s: string): { zh: string; note: string } {
+  const m = s.match(/^([^。，,]{1,40}?)(指|比|用於|表示|形容|意指|意思是)(.+)$/)
+  return m ? { zh: m[1].trim(), note: (m[2] + m[3]).trim() } : { zh: s.trim(), note: '' }
+}
+
+function rowToWord(cells: string[], header: string[]): Row | null {
+  const c = cells.filter(Boolean)
+  if (c.length < 2 || !/^[A-Za-z]/.test(c[0]) || hasZh(c[0])) return null
+  const m = c[0].match(/^([A-Za-z][A-Za-z'’ -]*?)\s*(?:\(([A-Za-z'’ -]+)\))?$/)
+  if (!m) return null
+  const posI = c.findIndex((x, i) => i > 0 && POS_RE.test(x))
+  const pos = posI > 0 ? c[posI].replace(/\s+/g, '') : ''
+  const rest = c.slice(posI > 0 ? posI + 1 : 1)
+  const h = header.filter(Boolean).slice(posI > 0 ? posI + 1 : 1)
+  let context = ''
+  let mean = ''
+  rest.forEach((x, i) => {
+    if (/語境|情境|案例/.test(h[i] ?? '')) context = x
+    else if (/解析|意涵|中文|意思|意義/.test(h[i] ?? '')) mean = x
+    else if (!context && rest.length > 1 && i === 0) context = x
+    else mean = mean ? `${mean} ${x}` : x
+  })
+  const { zh, note } = splitMeaning(mean)
+  return { text: m[1].trim(), pos, zh, context, note: [m[2] ? `相關詞：${m[2]}。` : '', note].join('') }
+}
+
+function wordBlocks(r: Row): Block[] {
+  const b = (text: string): Block => ({ tag: 'li', text, strong: '', em: '' })
+  return [
+    { tag: 'li', text: `${r.text} (${(r.pos || 'phr.').replace(/\s*\(([^)]+)\)/g, '/$1')}) ${r.zh || '—'}`, strong: r.text, em: '' },
+    ...(r.context ? [b(`課堂發問語境：${r.context}`)] : []),
+    ...(r.note ? [b(`詳細解析：${r.note}`)] : []),
+  ]
+}
+
+/** 複製時表格被壓成一串字：「單字 / 片語詞性…Embarrassed(Embarrassment)adj.(n.)Reid 在…」→ 一列一個字 */
+function tableText(t: string): string {
+  const start = t.search(/單字\s*[/／]\s*片語/)
+  if (start < 0) return t
+  const ROW = /([A-Z][A-Za-z'’-]*(?: [a-zA-Z'’-]+)*?)(?:\(([A-Za-z'’ -]+)\))?((?:adj|adv|n|v|phr|prep|conj|pron)\.(?:\s*\((?:adj|adv|n|v)\.\))?)(?=\S)/g
+  ROW.lastIndex = start
+  const first = ROW.exec(t)
+  if (!first || first.index - start > 120) return t
+  // 表格到下一個段落編號（「2. 課前交流…」）為止
+  const endRel = t.slice(first.index).search(/(?<=[^\d])\d{1,2}\.\s*\S{0,3}[㐀-鿿]/)
+  const end = endRel < 0 ? t.length : first.index + endRel
+  const body = t.slice(first.index, end)
+  const rows: Row[] = []
+  const re = new RegExp(ROW.source, 'g')
+  const hits = [...body.matchAll(re)]
+  hits.forEach((h, i) => {
+    const after = body.slice(h.index! + h[0].length, i + 1 < hits.length ? hits[i + 1].index : body.length).trim()
+    const mm = after.match(/^(.*?。)([^。，,]{1,40}?)((?:指|比|用於|表示|形容|意指|意思是).*)$/)
+    rows.push({
+      text: h[1].trim(),
+      pos: h[3].replace(/\s+/g, ''),
+      context: mm ? mm[1] : after,
+      zh: mm ? mm[2].trim() : '',
+      note: (h[2] ? `相關詞：${h[2]}。` : '') + (mm ? mm[3] : ''),
+    })
+  })
+  if (!rows.length) return t
+  const lines = rows.flatMap((r) => wordBlocks(r).map((b, i) => `${i ? '◦' : '•'} ${b.text}`))
+  return `${t.slice(0, start)}\n${lines.join('\n')}\n${t.slice(end)}`
+}
+
 export function parseLessonHtml(html: string, fileName = '') {
   const doc = new DOMParser().parseFromString(html, 'text/html')
-  const blocks: Block[] = [...doc.body.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li')]
-    .filter((e) => !e.querySelector('p,li'))
-    .map((e) => ({
+  const blocks: Block[] = []
+  let header: string[] = []
+  for (const e of doc.body.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,tr')) {
+    if (e.tagName === 'TR') {
+      // 表格：一列一個字（單字｜詞性｜語境｜解析與中文）
+      const cells = [...e.querySelectorAll('td,th')].map((c) => clean(c.textContent ?? ''))
+      const row = rowToWord(cells, header)
+      if (row) blocks.push(...wordBlocks(row))
+      else header = cells
+      continue
+    }
+    if (e.closest('table') || e.querySelector('p,li')) continue
+    blocks.push({
       tag: e.tagName.toLowerCase(),
       text: e.textContent ?? '',
       strong: clean(e.querySelector('strong,b')?.textContent ?? ''),
       em: [...e.querySelectorAll('em,i')].map((x) => x.textContent ?? '').join(' '),
-    }))
+    })
+  }
   return parseBlocks(blocks, fileName)
 }
 
@@ -233,7 +340,8 @@ export function parseLessonText(txt: string, fileName = '') {
     .replace(/[（]/g, '（').replace(/[）]/g, '）')
     // 項目符號（• ◦ ▪）前面一定換行：iPhone 複製 NotebookLM 時常常整份變成一行
     .replace(/\s*([•◦▪●○■□])\s*/g, '\n$1 ')
-  const t = squashed ? oneLine(t0) : t0
+  const t1 = tableText(t0)
+  const t = squashed ? oneLine(t1) : t1
   const hasMd = /\*\*|^#{1,6}\s/m.test(t)
   const a = parseTextAs(t, fileName, !hasMd)
   if (a.words.length || !hasMd) return a
@@ -247,6 +355,8 @@ function oneLine(t: string) {
   let out = t
     .replace(/([^\d\s,.])\s*(?=\d{1,2}\.\s)/g, '$1\n') // 「…演練。1. Reid…」→ 換行
     .replace(/\)(?=[㐀-鿿A-Z])/g, ')\n') // 「(Daily Chat)本專區…」→ 換行
+    .replace(/\s*(?=\p{Extended_Pictographic})/gu, '\n') // 🎉 這類符號開頭的小標題
+    .replace(/(?<=[^\n]{15})：(?=[^：。\n]{2,40}\([^)\n]*\)\n)/g, '：\n') // 「…兩項動態：職場戰績 (Workplace…)」→ 小標題自己一行
   const i = out.search(/）(?=[㐀-鿿])/)
   if (i > 0 && i < 100 && !out.slice(0, i).includes('\n')) out = `${out.slice(0, i + 1)}\n${out.slice(i + 1)}`
   return out
@@ -263,14 +373,19 @@ function parseTextAs(txt: string, fileName: string, plain: boolean) {
     const li = line.match(/^(?:[-*•‧·◦▪●○■□]|\d+\.)\s*(.*)$/)
     const body = h?.[1] ?? li?.[1] ?? line
     const em = body.match(/(?<!\*)\*([^*]+)\*(?!\*)|_([^_]+)_/)
-    const text = body.replace(/\*\*|__/g, '').replace(/(?<!\w)[*_]([^*_]+)[*_](?!\w)/g, '$1')
+    let text = body.replace(/\*\*|__/g, '').replace(/(?<!\w)[*_]([^*_]+)[*_](?!\w)/g, '$1')
     let tag = h ? 'h3' : li ? 'li' : 'p'
     let strong = (body.match(/^\*\*(.+?)\*\*/)?.[1] ?? '').replace(/\*/g, '')
     if (plain) {
       // 第一行是標題；「1. 單字與片語」「課後測驗」這種有中文、沒有問號的短行是段落標題
       const numbered = /^\d+\.\s*\S/.test(line)
-      if (first || (numbered && hasZh(line) && !/[?？]/.test(line) && line.length < 80 && !/[：:]\s*$/.test(line)) || (QUIZ_HEAD.test(line) && line.length < 20)) tag = 'h3'
+      if (first || (numbered && hasZh(line) && !/[?？。]/.test(line) && line.length < 80 && !/[：:]\s*$/.test(line)) || (QUIZ_HEAD.test(line) && line.length < 20)) tag = 'h3'
       else if (/[：:]\s*$/.test(text) && text.length < 40) strong = text.replace(/[：:]\s*$/, '').trim()
+      // 沒有冒號的短標題（「職場戰績與雙重報告 (Workplace Double Presentations)」）也當小標題
+      else if (tag === 'p' && !/^[A-Za-z]/.test(text) && text.length < 60 && !/[。，,！!？?]/.test(text) && !/[：:]\s*$/.test(text)) {
+        strong = text.trim()
+        text = `${strong}：`
+      }
       else if (/^[A-Za-z]/.test(text)) strong = text.split(/[（(㐀-鿿]/)[0].trim()
     }
     first = false
