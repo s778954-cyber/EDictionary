@@ -258,6 +258,10 @@ const zh = {
   mergeAllDone: '✓ 雲端單字都已在「我的情境本」裡',
   allWords: '全部單字（所有單字本）',
   // 課程（NotebookLM 課堂筆記）
+  lessonNotesTitle: '課堂筆記',
+  lessonNotesNone: '這堂課有收這個字，還沒有語境或解析。',
+  pickLessons: '課程',
+  lessonExpand: '看語境與解析',
   navLessons: '課程',
   didYouMean: '你是不是要找',
   lessonsTitle: '課程',

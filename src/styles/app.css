@@ -370,3 +370,4 @@ button:disabled { opacity: 0.45; cursor: default; }
 .lq-line { font-size: 0.9375rem; }
 .lq-line.right { color: var(--accent); font-weight: 700; }
 .lq-line.wrong { color: var(--danger); }
+.lesson-toggle { width: 40px; height: 44px; flex: none; display: inline-flex; align-items: center; justify-content: center; font-size: 1.125rem; }

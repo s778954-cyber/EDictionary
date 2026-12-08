@@ -4,6 +4,7 @@ import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { AddExample, BackButton, EditableZh, EyeToggle, Highlight, LangToggle, MySentence, Speaker, Syllables } from '../components/Common'
 import { BookPicker } from '../components/BookPicker'
+import { LessonNotes } from '../components/LessonNotes'
 import { IconBook, IconClose, IconPlus } from '../components/Icons'
 import { useToast } from '../components/Toast'
 import { useSettings } from '../settings'
@@ -135,6 +136,8 @@ export default function Detail() {
           </div>
         )}
       </div>
+
+      <LessonNotes entryId={e.id} />
 
       {e.forms.length > 0 && (
         <div className="stack g4">

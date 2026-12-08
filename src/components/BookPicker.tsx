@@ -27,7 +27,13 @@ export function BookPicker({
   onSave: (bookIds: string[]) => void
 }) {
   const { t, lang } = useSettings()
-  const books = useBooks().filter((b) => b.kind !== 'lesson' && !(hideInbox && b.kind === 'inbox'))
+  const all = useBooks()
+  const books = all.filter((b) => b.kind !== 'lesson' && !(hideInbox && b.kind === 'inbox'))
+  // 課程：最近 8 堂＋已經勾的，新的在上面
+  const lessons = all
+    .filter((b) => b.kind === 'lesson')
+    .sort((a, b) => b.id.localeCompare(a.id))
+    .filter((b, i) => i < 8 || initial.includes(b.id))
   const [sel, setSel] = useState<string[]>(initial)
   const [name, setName] = useState('')
   const toggle = (id: string) => setSel(sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id])
@@ -47,15 +53,16 @@ export function BookPicker({
         <div className="sheet-grip" aria-hidden="true" />
         <h2 className="h1-sm" style={{ fontSize: '1.125rem' }}>{title ?? t('pickBooks')}</h2>
         <div className="list sheet-list">
-          {books.map((b) => {
+          {[...books, ...lessons].map((b, i) => {
             const on = sel.includes(b.id)
-            return (
+            const row = (
               <button key={b.id} type="button" className="list-row" style={{ gap: 14, padding: '10px 0', minHeight: 52 }} aria-pressed={on} onClick={() => toggle(b.id)}>
                 <span className={on ? 'checkbox on' : 'checkbox'}>{on && <IconCheck size={18} />}</span>
                 <span className="grow" style={{ fontSize: '1rem' }}>{bookName(b, lang)}</span>
                 {b.kind === 'inbox' && <span className="tg muted">{t('inboxLabel')}</span>}
               </button>
             )
+            return i === books.length ? [<span key="lessons-h" className="lab" style={{ paddingTop: 14 }}>{t('pickLessons')}</span>, row] : row
           })}
         </div>
         <form

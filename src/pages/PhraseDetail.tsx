@@ -3,6 +3,7 @@ import { Navigate, useParams } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { AddExample, BackButton, EditableZh, EyeToggle, LangToggle, MySentence, Speaker } from '../components/Common'
 import { BookPicker } from '../components/BookPicker'
+import { LessonNotes } from '../components/LessonNotes'
 import { IconPlus } from '../components/Icons'
 import { useSettings } from '../settings'
 import { deleteExample, type Book } from '../data/db'
@@ -71,6 +72,8 @@ export default function PhraseDetail() {
           </div>
         )}
       </div>
+
+      <LessonNotes entryId={e.id} />
 
       <div className="stack">
         <span className="lab">{t('booksOf')}</span>

@@ -247,6 +247,10 @@ const en: Messages = {
   mergeAllDone: '✓ All cloud words are in My books',
   allWords: 'All words (every book)',
   // Classes (NotebookLM notes)
+  lessonNotesTitle: 'From class',
+  lessonNotesNone: 'Saved in this class, no notes yet.',
+  pickLessons: 'Classes',
+  lessonExpand: 'Show class notes',
   navLessons: 'Classes',
   didYouMean: 'Did you mean',
   lessonsTitle: 'Classes',

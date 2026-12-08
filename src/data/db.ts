@@ -123,16 +123,25 @@ export async function ensureEntry(id: string, make: () => EntryRec | Promise<Ent
 
 /** 設定一個條目屬於哪幾本（勾選結果整個覆蓋） */
 export async function setBooks(entryId: string, bookIds: string[]) {
-  await db.transaction('rw', db.memberships, db.books, async () => {
+  await db.transaction('rw', [db.memberships, db.books, db.lessons, db.entries], async () => {
     const now = Date.now()
-    // 課程單字本不由這裡管（選單字本面板不列課程），保留原本的
-    const lessonIds = new Set(await db.books.where('kind').equals('lesson').primaryKeys())
-    const cur = (await db.memberships.where('entryId').equals(entryId).toArray()).filter((m) => !lessonIds.has(m.bookId))
+    const cur = await db.memberships.where('entryId').equals(entryId).toArray()
     const curIds = cur.map((m) => m.bookId)
     const del = curIds.filter((b) => !bookIds.includes(b))
     const add = bookIds.filter((b) => !curIds.includes(b))
     await db.memberships.bulkDelete(del.map((b) => [b, entryId] as [string, string]))
     await db.memberships.bulkPut(add.map((bookId) => ({ bookId, entryId, addedAt: now })))
+    // 課程單字本：課程的字表（lessons.words）跟著加／移除
+    const rec = await db.entries.get(entryId)
+    for (const id of [...add, ...del].filter((b) => b.startsWith('lesson-'))) {
+      const l = await db.lessons.get(id)
+      if (!l) continue
+      const has = l.words.some((w) => w.entryId === entryId)
+      if (add.includes(id) && !has && rec) l.words.push({ entryId, text: rec.text, pos: rec.pos, zh: rec.zh, examples: [] })
+      else if (del.includes(id) && has) l.words = l.words.filter((w) => w.entryId !== entryId)
+      else continue
+      await db.lessons.put(l)
+    }
   })
 }
 

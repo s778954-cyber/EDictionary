@@ -84,7 +84,7 @@ export default function LessonDetail() {
             return (
               <div key={w.entryId} className="lesson-word">
                 <div className="list-row" style={{ padding: '12px 0' }}>
-                  <button type="button" className="grow stack" style={{ gap: 3, textAlign: 'left' }} aria-expanded={isOpen} onClick={() => setOpen((s) => { const n = new Set(s); if (n.has(w.entryId)) n.delete(w.entryId); else n.add(w.entryId); return n })}>
+                  <button type="button" className="grow stack" style={{ gap: 3, textAlign: 'left' }} onClick={() => nav(e ? entryPath(e) : `/search?q=${encodeURIComponent(w.text)}`)}>
                     <span className="row-h" style={{ flexWrap: 'wrap' }}>
                       <span className="w18">{w.text}</span>
                       {w.pos ? <span className="pos">{w.pos}</span> : w.entryId.includes(' ') && <PhraseTag />}
@@ -96,6 +96,9 @@ export default function LessonDetail() {
                     )}
                   </button>
                   <Speaker text={w.text} audio={e?.audio} className="row-speaker" />
+                  <button type="button" className="lesson-toggle" aria-expanded={isOpen} aria-label={t('lessonExpand')} onClick={() => setOpen((s) => { const n = new Set(s); if (n.has(w.entryId)) n.delete(w.entryId); else n.add(w.entryId); return n })}>
+                    <span style={{ display: 'inline-block', transform: isOpen ? 'rotate(180deg)' : 'none', color: 'var(--text-3)' }}>▾</span>
+                  </button>
                 </div>
                 {isOpen && (
                   <div className="lesson-more">
@@ -111,7 +114,6 @@ export default function LessonDetail() {
                       </div>
                     ))}
                     <div className="row-h" style={{ gap: 16 }}>
-                      {e && <Link to={entryPath(e)} className="link-btn">{w.text} →</Link>}
                       <button type="button" className="link-btn danger" onClick={() => removeWordFromLesson(lesson.id, w.entryId)}>{t('lessonRemoveWord')}</button>
                     </div>
                   </div>
