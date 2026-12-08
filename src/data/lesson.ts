@@ -33,7 +33,7 @@ export type LessonRec = {
 
 // ───────────────────────── 讀筆記 ─────────────────────────
 
-type Block = { tag: string; text: string; strong: string; em: string }
+type Block = { tag: string; text: string; strong: string; em: string; plain?: boolean }
 
 const clean = (s: string) => s.replace(/ /g, ' ').replace(/[ \t]+/g, ' ').trim()
 const hasZh = (s: string) => /[㐀-鿿]/.test(s)
@@ -74,7 +74,8 @@ function parseHead(b: Block): { text: string; pos: string; zh: string } | null {
   const m = text.match(/^([A-Za-z][A-Za-z0-9'’ \-./!?]*?)\s*[（(]([^)）]{1,20})[)）]\s*[-–:：]?\s*(.*)$/)
   if (m && /^[a-z .\/&,]+$/i.test(m[2]) && hasZh(m[3])) return { text: m[1].trim().replace(/’/g, "'"), pos: m[2].trim(), zh: m[3].trim() }
   const m2 = text.match(/^([A-Za-z][A-Za-z0-9'’ \-./!?]*?)\s*[-–:：｜|]\s*([^A-Za-z].*[㐀-鿿].*)$/)
-  if (m2) return { text: m2[1].trim().replace(/’/g, "'"), pos: '', zh: m2[2].trim() }
+  // 沒有粗體的純文字（手機複製貼上）不接受「英文：中文」，免得把「Reid：…」當成單字
+  if (m2 && !(b.plain && /[:：]/.test(text.slice(m2[1].length, m2[1].length + 3)))) return { text: m2[1].trim().replace(/’/g, "'"), pos: '', zh: m2[2].trim() }
   return null
 }
 
@@ -223,15 +224,30 @@ export function parseLessonHtml(html: string, fileName = '') {
 
 /** 純文字／Markdown（從 NotebookLM 直接複製貼上也可以） */
 export function parseLessonText(txt: string, fileName = '') {
-  const blocks: Block[] = txt.split(/\r?\n/).map((raw) => {
+  // 從 NotebookLM 直接複製貼上時常常沒有 Markdown 粗體（**）和 #，改用「看起來像什麼」來判斷
+  const plain = !/\*\*|^#{1,6}\s/m.test(txt)
+  let first = true
+  const blocks: Block[] = []
+  for (const raw of txt.split(/\r?\n/)) {
     const line = raw.trim()
+    if (!line) continue
     const h = line.match(/^#{1,6}\s+(.*)$/)
-    const li = line.match(/^(?:[-*•]|\d+\.)\s+(.*)$/)
+    const li = line.match(/^(?:[-*•‧·]|\d+\.)\s*(.*)$/)
     const body = h?.[1] ?? li?.[1] ?? line
-    const strong = body.match(/^\*\*(.+?)\*\*/)?.[1] ?? ''
     const em = body.match(/(?<!\*)\*([^*]+)\*(?!\*)|_([^_]+)_/)
-    return { tag: h ? 'h3' : li ? 'li' : 'p', text: body.replace(/\*\*|__/g, '').replace(/(?<!\w)[*_]([^*_]+)[*_](?!\w)/g, '$1'), strong: strong.replace(/\*/g, ''), em: em ? (em[1] ?? em[2]) : '' }
-  })
+    const text = body.replace(/\*\*|__/g, '').replace(/(?<!\w)[*_]([^*_]+)[*_](?!\w)/g, '$1')
+    let tag = h ? 'h3' : li ? 'li' : 'p'
+    let strong = (body.match(/^\*\*(.+?)\*\*/)?.[1] ?? '').replace(/\*/g, '')
+    if (plain) {
+      // 第一行是標題；「1. 單字與片語」「課後測驗」這種有中文、沒有問號的短行是段落標題
+      const numbered = /^\d+\.\s*\S/.test(line)
+      if (first || (numbered && hasZh(line) && !/[?？]/.test(line) && line.length < 80 && !/[：:]\s*$/.test(line)) || (QUIZ_HEAD.test(line) && line.length < 20)) tag = 'h3'
+      else if (/[：:]\s*$/.test(text) && text.length < 40) strong = text.replace(/[：:]\s*$/, '').trim()
+      else if (/^[A-Za-z]/.test(text)) strong = text.split(/[（(㐀-鿿]/)[0].trim()
+    }
+    first = false
+    blocks.push({ tag, text, strong, em: em ? (em[1] ?? em[2]) : '', plain })
+  }
   return parseBlocks(blocks, fileName)
 }
 

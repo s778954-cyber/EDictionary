@@ -47,10 +47,13 @@ export default function Lessons() {
           <span className="kicker">CLASSES</span>
           <h1 className="h1">{t('lessonsTitle')}</h1>
         </div>
-        <button type="button" className="btn-primary sm" disabled={picker.busy} onClick={picker.open}>
-          <IconDownload size={18} />
-          {picker.busy ? t('importLessonReading') : t('lessonsImport')}
-        </button>
+        <div className="row-h" style={{ gap: 8 }}>
+          <button type="button" className="btn-outline sm" disabled={picker.busy} onClick={picker.open}>
+            <IconDownload size={18} />
+            {picker.busy ? t('importLessonReading') : t('lessonsImport')}
+          </button>
+          <Link to="/lessons/paste" className="btn-primary sm">{t('lessonsPaste')}</Link>
+        </div>
         {picker.input}
       </div>
 

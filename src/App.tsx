@@ -20,6 +20,7 @@ import LessonWeek from './pages/LessonWeek'
 import LessonDetail from './pages/LessonDetail'
 import LessonImport from './pages/LessonImport'
 import LessonQuiz from './pages/LessonQuiz'
+import LessonPaste from './pages/LessonPaste'
 import { startDict } from './data/entry'
 
 // 一打開 App 就在背景載入離線字典
@@ -40,6 +41,7 @@ export default function App() {
               <Route path="/quiz" element={<Quiz />} />
               <Route path="/lessons" element={<Lessons />} />
               <Route path="/lessons/import" element={<LessonImport />} />
+              <Route path="/lessons/paste" element={<LessonPaste />} />
               <Route path="/lessons/quiz" element={<LessonQuiz />} />
               <Route path="/lessons/week/:monday" element={<LessonWeek />} />
               <Route path="/lessons/:id" element={<LessonDetail />} />
