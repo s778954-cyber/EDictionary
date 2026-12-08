@@ -224,11 +224,25 @@ export function parseLessonHtml(html: string, fileName = '') {
 
 /** 純文字／Markdown（從 NotebookLM 直接複製貼上也可以） */
 export function parseLessonText(txt: string, fileName = '') {
+  // iPhone 複製的文字可能用特殊換行、不斷行空白、引用編號 [1]，先整理乾淨
+  const t = txt
+    .replace(/\r\n?|[\u2028\u2029\u0085]/g, '\n')
+    .replace(/[\u00a0\u2000-\u200b\u202f\u3000\ufeff]/g, ' ')
+    .replace(/\s*\[\d+(?:[,，、-]\s*\d+)*\]/g, '')
+    .replace(/[（]/g, '（').replace(/[）]/g, '）')
+  const hasMd = /\*\*|^#{1,6}\s/m.test(t)
+  const a = parseTextAs(t, fileName, !hasMd)
+  if (a.words.length || !hasMd) return a
+  // 有 Markdown 但沒找到字：改用純文字的規則再試一次
+  const b = parseTextAs(t.replace(/\*\*|^#{1,6}\s+/gm, ''), fileName, true)
+  return b.words.length ? b : a
+}
+
+function parseTextAs(txt: string, fileName: string, plain: boolean) {
   // 從 NotebookLM 直接複製貼上時常常沒有 Markdown 粗體（**）和 #，改用「看起來像什麼」來判斷
-  const plain = !/\*\*|^#{1,6}\s/m.test(txt)
   let first = true
   const blocks: Block[] = []
-  for (const raw of txt.split(/\r?\n/)) {
+  for (const raw of txt.split('\n')) {
     const line = raw.trim()
     if (!line) continue
     const h = line.match(/^#{1,6}\s+(.*)$/)
