@@ -225,17 +225,31 @@ export function parseLessonHtml(html: string, fileName = '') {
 /** 純文字／Markdown（從 NotebookLM 直接複製貼上也可以） */
 export function parseLessonText(txt: string, fileName = '') {
   // iPhone 複製的文字可能用特殊換行、不斷行空白、引用編號 [1]，先整理乾淨
-  const t = txt
+  const squashed = txt.split(/\r\n?|\n|[\u2028\u2029\u0085]/).filter((x) => x.trim()).length <= 3
+  const t0 = txt
     .replace(/\r\n?|[\u2028\u2029\u0085]/g, '\n')
     .replace(/[\u00a0\u2000-\u200b\u202f\u3000\ufeff]/g, ' ')
     .replace(/\s*\[\d+(?:[,，、-]\s*\d+)*\]/g, '')
     .replace(/[（]/g, '（').replace(/[）]/g, '）')
+    // 項目符號（• ◦ ▪）前面一定換行：iPhone 複製 NotebookLM 時常常整份變成一行
+    .replace(/\s*([•◦▪●○■□])\s*/g, '\n$1 ')
+  const t = squashed ? oneLine(t0) : t0
   const hasMd = /\*\*|^#{1,6}\s/m.test(t)
   const a = parseTextAs(t, fileName, !hasMd)
   if (a.words.length || !hasMd) return a
   // 有 Markdown 但沒找到字：改用純文字的規則再試一次
   const b = parseTextAs(t.replace(/\*\*|^#{1,6}\s+/gm, ''), fileName, true)
   return b.words.length ? b : a
+}
+
+/** 整份幾乎沒換行時，自己切開：段落編號「1. 」、英文括號標題後面直接接中文、第一行標題 */
+function oneLine(t: string) {
+  let out = t
+    .replace(/([^\d\s,.])\s*(?=\d{1,2}\.\s)/g, '$1\n') // 「…演練。1. Reid…」→ 換行
+    .replace(/\)(?=[㐀-鿿A-Z])/g, ')\n') // 「(Daily Chat)本專區…」→ 換行
+  const i = out.search(/）(?=[㐀-鿿])/)
+  if (i > 0 && i < 100 && !out.slice(0, i).includes('\n')) out = `${out.slice(0, i + 1)}\n${out.slice(i + 1)}`
+  return out
 }
 
 function parseTextAs(txt: string, fileName: string, plain: boolean) {
@@ -246,7 +260,7 @@ function parseTextAs(txt: string, fileName: string, plain: boolean) {
     const line = raw.trim()
     if (!line) continue
     const h = line.match(/^#{1,6}\s+(.*)$/)
-    const li = line.match(/^(?:[-*•‧·]|\d+\.)\s*(.*)$/)
+    const li = line.match(/^(?:[-*•‧·◦▪●○■□]|\d+\.)\s*(.*)$/)
     const body = h?.[1] ?? li?.[1] ?? line
     const em = body.match(/(?<!\*)\*([^*]+)\*(?!\*)|_([^_]+)_/)
     const text = body.replace(/\*\*|__/g, '').replace(/(?<!\w)[*_]([^*_]+)[*_](?!\w)/g, '$1')
