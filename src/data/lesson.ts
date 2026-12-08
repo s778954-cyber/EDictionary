@@ -1,0 +1,356 @@
+// 課程：把 NotebookLM 整理好的課堂筆記（.docx／文字）變成「一堂課」。
+// 一堂課 ＝ 一本 kind: 'lesson' 的單字本（放字，閃卡、詳情頁都能用）＋ 一筆 LessonRec（語境、解析、例句、課堂摘要、測驗題）。
+// 課程依「週」分組（週一到週日），可以複習單堂或整週。
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db, ensureEntry, type Book, type EntryRec } from './db'
+import { lookup, mainPos, norm, zhText } from './dict'
+
+export type LessonExample = { en: string; zh: string; fromClass?: boolean }
+export type LessonWord = {
+  entryId: string
+  text: string
+  pos: string
+  zh: string
+  context?: string // 課堂發問語境
+  note?: string // 詳細解析
+  examples: LessonExample[]
+}
+export type LessonGroup = { head?: string; lines: string[] }
+export type LessonSection = { title: string; intro?: string; groups: LessonGroup[] }
+/** 筆記裡附的選擇題（請 NotebookLM 出的「課後測驗」） */
+export type LessonQ = { q: string; options: string[]; answer: number; why?: string }
+export type LessonRec = {
+  id: string // 同時也是那本單字本的 id：lesson-2026-12-07
+  date: string // 2026-12-07
+  title: string
+  summary?: string
+  words: LessonWord[]
+  sections: LessonSection[]
+  questions: LessonQ[]
+  fileName?: string
+  createdAt: number
+}
+
+// ───────────────────────── 讀筆記 ─────────────────────────
+
+type Block = { tag: string; text: string; strong: string; em: string }
+
+const clean = (s: string) => s.replace(/ /g, ' ').replace(/[ \t]+/g, ' ').trim()
+const hasZh = (s: string) => /[㐀-鿿]/.test(s)
+const LABEL = {
+  context: /^(課堂)?(發問)?(語境|情境|情況|使用情境)$/,
+  note: /^(詳細)?(解析|說明|用法|解釋|補充)$/,
+  example: /^(課堂|延伸|額外|更多|新)?(句型|例句)\d*$/,
+}
+const QUIZ_HEAD = /測驗|測試|考題|練習題|小考|quiz/i
+
+/** 「標籤：內容」→ [標籤, 內容]；不是就回傳 null */
+function splitLabel(text: string): [string, string] | null {
+  const m = text.match(/^([^：:]{1,12}?)\s*[：:]\s*(.*)$/)
+  return m ? [m[1].trim(), m[2].trim()] : null
+}
+
+/** 例句：英文在前、中文翻譯在後面的（ ）裡 */
+function parseExample(text: string, em: string): LessonExample | null {
+  let en = clean(em)
+  let zh = ''
+  const m = text.match(/^(.*?)[（(]([^（()）]*[㐀-鿿][^（()）]*)[)）]\s*$/)
+  if (m) {
+    zh = m[2].trim()
+    if (!en) en = m[1].trim()
+  } else if (!en) {
+    const i = text.search(/[㐀-鿿]/)
+    en = i > 0 ? text.slice(0, i).trim() : text
+    zh = i > 0 ? text.slice(i).trim() : ''
+  }
+  en = en.replace(/^[-–•*\d.)\s]+/, '').replace(/^["“]|["”]$/g, '').trim()
+  return /[a-z]/i.test(en) && en.split(' ').length >= 3 ? { en, zh } : null
+}
+
+/** 單字／片語的標題行：Be tied up (phr.) 忙得不可開交 */
+function parseHead(b: Block): { text: string; pos: string; zh: string } | null {
+  if (!b.strong || hasZh(b.strong.split(/[（(]/)[0])) return null
+  const text = b.text.replace(/^\d+[.)、]\s*/, '')
+  const m = text.match(/^([A-Za-z][A-Za-z0-9'’ \-./!?]*?)\s*[（(]([^)）]{1,20})[)）]\s*[-–:：]?\s*(.*)$/)
+  if (m && /^[a-z .\/&,]+$/i.test(m[2]) && hasZh(m[3])) return { text: m[1].trim().replace(/’/g, "'"), pos: m[2].trim(), zh: m[3].trim() }
+  const m2 = text.match(/^([A-Za-z][A-Za-z0-9'’ \-./!?]*?)\s*[-–:：｜|]\s*([^A-Za-z].*[㐀-鿿].*)$/)
+  if (m2) return { text: m2[1].trim().replace(/’/g, "'"), pos: '', zh: m2[2].trim() }
+  return null
+}
+
+/** 日期：「2026 年 12 月 07 日」、2026-12-07、Class 1207（年用今年；在未來就算去年） */
+export function findDate(...texts: string[]): string | null {
+  const pad = (n: number | string) => String(n).padStart(2, '0')
+  for (const t of texts) {
+    const a = t.match(/(20\d\d)\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/) ?? t.match(/(20\d\d)[-/.](\d{1,2})[-/.](\d{1,2})/)
+    if (a) return `${a[1]}-${pad(a[2])}-${pad(a[3])}`
+  }
+  for (const t of texts) {
+    const b = t.match(/class[\s_-]*(\d{2})(\d{2})(?!\d)/i) ?? t.match(/(?<!\d)(\d{1,2})\s*[/月]\s*(\d{1,2})\s*日?/)
+    if (b && +b[1] >= 1 && +b[1] <= 12 && +b[2] >= 1 && +b[2] <= 31) {
+      const now = new Date()
+      let y = now.getFullYear()
+      if (new Date(y, +b[1] - 1, +b[2]).getTime() > now.getTime() + 7 * 864e5) y -= 1
+      return `${y}-${pad(b[1])}-${pad(b[2])}`
+    }
+  }
+  return null
+}
+
+function parseBlocks(blocks: Block[], fileName: string): Omit<LessonRec, 'id' | 'createdAt'> {
+  let title = ''
+  let summary = ''
+  const words: LessonWord[] = []
+  const sections: LessonSection[] = []
+  const questions: LessonQ[] = []
+  let sec: LessonSection | null = null
+  let word: LessonWord | null = null
+  let exMode = false // 剛看到「延伸例句：」這種空標籤，下面幾行都是例句
+  let quiz = false
+  let q: LessonQ | null = null
+  const vocabSecs = new Set<LessonSection>()
+
+  for (const b of blocks) {
+    const text = clean(b.text)
+    if (!text) continue
+    if (/^h\d$/.test(b.tag)) {
+      word = null
+      exMode = false
+      if (!title) { title = text; continue }
+      quiz = QUIZ_HEAD.test(text)
+      if (quiz) { sec = null; continue }
+      sec = { title: text.replace(/^\d+[.、]\s*/, ''), groups: [] }
+      sections.push(sec)
+      continue
+    }
+
+    if (quiz) {
+      const opt = [...text.matchAll(/(?:^|\s)[（(]?([A-Da-d])[)）.、:：]\s*(.+?)(?=\s+[（(]?[A-Da-d][)）.、:：]\s|$)/g)]
+      const ans = text.match(/^(?:正確)?(?:答案|解答|answer)\s*[：:]\s*[（(]?([A-Da-d])/i)
+      const why = text.match(/^(?:解析|說明|解釋|explanation)\s*[：:]\s*(.+)$/i)
+      if (ans && q) q.answer = 'abcd'.indexOf(ans[1].toLowerCase())
+      else if (why && q) q.why = why[1]
+      else if (opt.length && q && /^[（(]?[A-Da-d][)）.、:：]/.test(text)) for (const o of opt) q.options.push(o[2].trim())
+      else {
+        q = { q: text.replace(/^(?:Q\s*)?\d+\s*[.、:：)]\s*|^(?:題目|問題)\s*[：:]\s*/i, ''), options: [], answer: -1 }
+        questions.push(q)
+      }
+      continue
+    }
+
+    const head = parseHead(b)
+    if (head) {
+      word = { entryId: norm(head.text), text: head.text, pos: head.pos, zh: head.zh, examples: [] }
+      if (!words.some((w) => w.entryId === word!.entryId)) words.push(word)
+      exMode = false
+      if (sec) vocabSecs.add(sec)
+      continue
+    }
+
+    const lab = splitLabel(text)
+    if (word && lab) {
+      const [k, v] = lab
+      if (LABEL.context.test(k)) { word.context = v; exMode = false; continue }
+      if (LABEL.note.test(k)) { word.note = v; exMode = false; continue }
+      if (LABEL.example.test(k)) {
+        const extra = /延伸|額外|更多|新/.test(k)
+        const ex = v ? parseExample(v, b.em) : null
+        if (ex) word.examples.push({ ...ex, fromClass: !extra })
+        exMode = extra || !v
+        continue
+      }
+    }
+    if (word && exMode) {
+      const ex = parseExample(text, b.em)
+      if (ex) { word.examples.push(ex); continue }
+    }
+    if (word && sec && vocabSecs.has(sec)) continue // 單字區裡其他說明行，略過
+
+    // 一般內容：放進摘要段落
+    if (!sec) {
+      if (!summary && b.tag === 'p') summary = text
+      continue
+    }
+    // 只有粗體小標題的一行（「科技對生活界線的侵蝕 (Technology Overlap) ：」）→ 新的一組
+    const onlyLabel = b.strong && /[：:]\s*$/.test(text) && clean(text.replace(/[：:]\s*$/, '')) === b.strong
+    if (onlyLabel) sec.groups.push({ head: b.strong, lines: [] })
+    else if (b.tag === 'p' && !sec.groups.length) sec.intro = sec.intro ? `${sec.intro}\n${text}` : text
+    else {
+      const g = sec.groups[sec.groups.length - 1]
+      if (g) g.lines.push(text)
+      else sec.groups.push({ lines: [text] })
+    }
+  }
+
+  return {
+    date: findDate(title, summary, fileName) ?? today(),
+    title: title || fileName.replace(/\.[a-z]+$/i, ''),
+    summary,
+    words,
+    sections: sections.filter((s) => !vocabSecs.has(s) && (s.groups.length || s.intro)),
+    questions: questions.filter((x) => x.options.length >= 2 && x.answer >= 0 && x.answer < x.options.length),
+    fileName,
+  }
+}
+
+export const today = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** 讀 Word（.docx）或文字檔（.txt／.md）的課堂筆記 */
+export async function readLessonFile(file: File) {
+  if (/\.docx$/i.test(file.name)) {
+    const mammoth = await import('mammoth')
+    const { value: html } = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() })
+    return parseLessonHtml(html, file.name)
+  }
+  return parseLessonText(await file.text(), file.name)
+}
+
+export function parseLessonHtml(html: string, fileName = '') {
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  const blocks: Block[] = [...doc.body.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li')]
+    .filter((e) => !e.querySelector('p,li'))
+    .map((e) => ({
+      tag: e.tagName.toLowerCase(),
+      text: e.textContent ?? '',
+      strong: clean(e.querySelector('strong,b')?.textContent ?? ''),
+      em: [...e.querySelectorAll('em,i')].map((x) => x.textContent ?? '').join(' '),
+    }))
+  return parseBlocks(blocks, fileName)
+}
+
+/** 純文字／Markdown（從 NotebookLM 直接複製貼上也可以） */
+export function parseLessonText(txt: string, fileName = '') {
+  const blocks: Block[] = txt.split(/\r?\n/).map((raw) => {
+    const line = raw.trim()
+    const h = line.match(/^#{1,6}\s+(.*)$/)
+    const li = line.match(/^(?:[-*•]|\d+\.)\s+(.*)$/)
+    const body = h?.[1] ?? li?.[1] ?? line
+    const strong = body.match(/^\*\*(.+?)\*\*/)?.[1] ?? ''
+    const em = body.match(/(?<!\*)\*([^*]+)\*(?!\*)|_([^_]+)_/)
+    return { tag: h ? 'h3' : li ? 'li' : 'p', text: body.replace(/\*\*|__/g, '').replace(/(?<!\w)[*_]([^*_]+)[*_](?!\w)/g, '$1'), strong: strong.replace(/\*/g, ''), em: em ? (em[1] ?? em[2]) : '' }
+  })
+  return parseBlocks(blocks, fileName)
+}
+
+// 讀好的筆記暫存在記憶體，給預覽畫面用
+let pending: Omit<LessonRec, 'id' | 'createdAt'> | null = null
+export const setPendingLesson = (p: typeof pending) => (pending = p)
+export const getPendingLesson = () => pending
+
+// ───────────────────────── 存 ─────────────────────────
+
+export const lessonId = (date: string) => `lesson-${date}`
+const md = (date: string) => `${+date.slice(5, 7)}/${+date.slice(8, 10)}`
+
+/** 一個字放進一本單字本（不動它在其他單字本的歸屬） */
+async function addMembership(bookId: string, entryId: string) {
+  if (!(await db.memberships.get([bookId, entryId]))) await db.memberships.put({ bookId, entryId, addedAt: Date.now() })
+}
+
+function entryFor(w: { text: string; pos: string; zh: string }): EntryRec {
+  const id = norm(w.text)
+  const d = lookup(id)
+  return {
+    id,
+    text: w.text,
+    type: id.includes(' ') ? 'phrase' : 'word',
+    pos: w.pos || (d ? mainPos(d.zh) : ''),
+    zh: w.zh || (d ? zhText(d.zh) : ''),
+    en: d?.en ?? '',
+    source: 'import',
+    createdAt: Date.now(),
+  }
+}
+
+/** 存一堂課。同一天已經有課就合併（字、例句補上新的，摘要和測驗用新的） */
+export async function saveLesson(data: Omit<LessonRec, 'id' | 'createdAt'>) {
+  const id = lessonId(data.date)
+  await db.transaction('rw', [db.lessons, db.books, db.entries, db.examples, db.memberships], async () => {
+    const old = await db.lessons.get(id)
+    const words = [...(old?.words ?? [])]
+    for (const w of data.words) {
+      const i = words.findIndex((x) => x.entryId === w.entryId)
+      if (i < 0) words.push(w)
+      else words[i] = { ...words[i], ...w, examples: [...words[i].examples, ...w.examples.filter((e) => !words[i].examples.some((x) => x.en === e.en))] }
+    }
+    await db.lessons.put({ ...data, id, words, createdAt: old?.createdAt ?? Date.now() })
+    if (!(await db.books.get(id))) {
+      const book: Book = { id, kind: 'lesson', name: { zh: `${md(data.date)} 課程`, en: `Class ${md(data.date)}` }, order: 1000, createdAt: Date.now() }
+      await db.books.put(book)
+    }
+    for (const w of data.words) {
+      const rec = await ensureEntry(w.entryId, () => entryFor(w))
+      if (!rec.zh && w.zh) await db.entries.update(w.entryId, { zh: w.zh })
+      await addMembership(id, w.entryId)
+      for (const ex of w.examples) {
+        const dup = await db.examples.where('entryId').equals(w.entryId).filter((x) => x.text === ex.en).count()
+        if (!dup) await db.examples.add({ entryId: w.entryId, text: ex.en, zh: ex.zh || undefined, source: 'import', bookId: id, createdAt: Date.now() })
+      }
+    }
+  })
+  return id
+}
+
+/** 在課程頁自己加一個字（LM 沒收到的）：字典有就用字典的中文 */
+export async function addWordToLesson(id: string, text: string, zh = '') {
+  const t = text.trim().replace(/\s+/g, ' ')
+  if (!t) return null
+  const entryId = norm(t)
+  const rec = await ensureEntry(entryId, () => ({ ...entryFor({ text: t, pos: '', zh }), source: lookup(entryId) ? 'dict' : 'manual' }))
+  if (zh && !rec.zh) await db.entries.update(entryId, { zh })
+  await addMembership(id, entryId)
+  const lesson = await db.lessons.get(id)
+  if (lesson && !lesson.words.some((w) => w.entryId === entryId)) {
+    lesson.words.push({ entryId, text: rec.text, pos: rec.pos, zh: zh || rec.zh, examples: [] })
+    await db.lessons.put(lesson)
+  }
+  return (await db.entries.get(entryId)) ?? rec
+}
+
+export async function removeWordFromLesson(id: string, entryId: string) {
+  await db.memberships.delete([id, entryId])
+  const lesson = await db.lessons.get(id)
+  if (lesson) await db.lessons.put({ ...lesson, words: lesson.words.filter((w) => w.entryId !== entryId) })
+}
+
+/** 刪掉一堂課：課程、那本課程單字本拿掉；字本身還在（在其他單字本的不受影響） */
+export async function deleteLesson(id: string) {
+  await db.transaction('rw', [db.lessons, db.books, db.memberships], async () => {
+    await db.memberships.where('bookId').equals(id).delete()
+    await db.books.delete(id)
+    await db.lessons.delete(id)
+  })
+}
+
+// ───────────────────────── 週 ─────────────────────────
+
+const parse = (date: string) => new Date(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10))
+const fmt = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+/** 這天那一週的星期一 */
+export function weekOf(date: string) {
+  const d = parse(date)
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
+  return fmt(d)
+}
+export function weekRange(monday: string) {
+  const end = parse(monday)
+  end.setDate(end.getDate() + 6)
+  return `${md(monday)} – ${md(fmt(end))}`
+}
+export const weekday = (date: string) => parse(date).getDay() // 0 = 週日
+export const monthDay = md
+
+export const useLessons = () => useLiveQuery(() => db.lessons.orderBy('date').reverse().toArray(), [])
+
+export type Week = { monday: string; lessons: LessonRec[] }
+export function groupWeeks(lessons: LessonRec[]): Week[] {
+  const map = new Map<string, LessonRec[]>()
+  for (const l of lessons) {
+    const k = weekOf(l.date)
+    map.set(k, [...(map.get(k) ?? []), l])
+  }
+  return [...map.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([monday, ls]) => ({ monday, lessons: ls.sort((a, b) => a.date.localeCompare(b.date)) }))
+}

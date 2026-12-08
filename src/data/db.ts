@@ -2,11 +2,12 @@
 // 存「你的東西」：收進單字本的條目、例句、單字本、歸屬、複習狀態、設定。
 // 字典本身不放這裡（字典是唯讀的 public/dict/*.tsv）。
 import Dexie, { type Table } from 'dexie'
+import type { LessonRec } from './lesson'
 
 export type BookIcon = 'work' | 'home' | 'cart' | 'food'
 export type Book = {
   id: string
-  kind: 'scenario' | 'inbox'
+  kind: 'scenario' | 'inbox' | 'lesson' // lesson：一堂課的單字（在「課程」分頁）
   name: { zh: string; en: string }
   icon?: BookIcon
   order: number
@@ -61,6 +62,7 @@ class EDictionaryDB extends Dexie {
   reviews!: Table<ReviewRec, string>
   settings!: Table<SettingRec, string>
   cloudWords!: Table<CloudWord, string>
+  lessons!: Table<LessonRec, string>
 
   constructor() {
     super('edictionary')
@@ -73,6 +75,7 @@ class EDictionaryDB extends Dexie {
       settings: 'key',
     })
     this.version(2).stores({ cloudWords: 'english, category' })
+    this.version(3).stores({ lessons: 'id, date' })
     // 第一次打開：建好 4 本情境單字本（空的）和「待整理」
     this.on('populate', (tx) => {
       const now = Date.now()
@@ -120,9 +123,11 @@ export async function ensureEntry(id: string, make: () => EntryRec | Promise<Ent
 
 /** 設定一個條目屬於哪幾本（勾選結果整個覆蓋） */
 export async function setBooks(entryId: string, bookIds: string[]) {
-  await db.transaction('rw', db.memberships, async () => {
+  await db.transaction('rw', db.memberships, db.books, async () => {
     const now = Date.now()
-    const cur = await db.memberships.where('entryId').equals(entryId).toArray()
+    // 課程單字本不由這裡管（選單字本面板不列課程），保留原本的
+    const lessonIds = new Set(await db.books.where('kind').equals('lesson').primaryKeys())
+    const cur = (await db.memberships.where('entryId').equals(entryId).toArray()).filter((m) => !lessonIds.has(m.bookId))
     const curIds = cur.map((m) => m.bookId)
     const del = curIds.filter((b) => !bookIds.includes(b))
     const add = bookIds.filter((b) => !curIds.includes(b))

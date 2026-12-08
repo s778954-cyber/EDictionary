@@ -1,6 +1,7 @@
 // JSON 備份：把「你的東西」（單字本、收進去的字、例句、複習紀錄、最近搜尋）存成一個檔，或從檔案還原。
 // 不備份：字典（本來就在 App 裡）、雲端單字本副本（連網會重抓）、連網抓到的音檔（會自動改用手機語音）。
 import { db, type Book, type EntryRec, type ExampleRec, type Membership, type ReviewRec } from './db'
+import type { LessonRec } from './lesson'
 
 const FORMAT = 'edictionary-backup'
 const VERSION = 1
@@ -15,16 +16,18 @@ type BackupFile = {
   memberships: Membership[]
   reviews: ReviewRec[]
   recent: unknown[]
+  lessons?: LessonRec[] // 課程（2026-12 加入；舊備份沒有）
 }
 
 export async function buildBackup(): Promise<BackupFile> {
-  const [books, entries, examples, memberships, reviews, recent] = await Promise.all([
+  const [books, entries, examples, memberships, reviews, recent, lessons] = await Promise.all([
     db.books.toArray(),
     db.entries.toArray(),
     db.examples.toArray(),
     db.memberships.toArray(),
     db.reviews.toArray(),
     db.settings.get('recent'),
+    db.lessons.toArray(),
   ])
   return {
     format: FORMAT,
@@ -37,6 +40,7 @@ export async function buildBackup(): Promise<BackupFile> {
     memberships,
     reviews,
     recent: (recent?.value as unknown[] | undefined) ?? [],
+    lessons,
   }
 }
 
@@ -84,9 +88,10 @@ export async function restoreBackup(text: string): Promise<RestoreResult> {
   const examples = (isArr(data.examples) ? data.examples : []) as ExampleRec[]
   const memberships = (isArr(data.memberships) ? data.memberships : []) as Membership[]
   const reviews = (isArr(data.reviews) ? data.reviews : []) as ReviewRec[]
+  const lessons = (isArr(data.lessons) ? data.lessons : []) as LessonRec[]
   const res: RestoreResult = { entries: 0, books: 0, examples: 0 }
 
-  await db.transaction('rw', [db.books, db.entries, db.examples, db.memberships, db.reviews, db.settings], async () => {
+  await db.transaction('rw', [db.books, db.entries, db.examples, db.memberships, db.reviews, db.settings, db.lessons], async () => {
     const haveBooks = new Set(await db.books.toCollection().primaryKeys())
     const newBooks = books.filter((b) => b?.id && !haveBooks.has(b.id))
     await db.books.bulkPut(newBooks)
@@ -108,6 +113,9 @@ export async function restoreBackup(text: string): Promise<RestoreResult> {
 
     const haveRev = new Set(await db.reviews.toCollection().primaryKeys())
     await db.reviews.bulkPut(reviews.filter((r) => r?.entryId && !haveRev.has(r.entryId)))
+
+    const haveLessons = new Set(await db.lessons.toCollection().primaryKeys())
+    await db.lessons.bulkPut(lessons.filter((l) => l?.id && !haveLessons.has(l.id)))
 
     if (!(await db.settings.get('recent')) && isArr(data.recent)) {
       await db.settings.put({ key: 'recent', value: data.recent })

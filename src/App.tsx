@@ -15,6 +15,11 @@ import ImportPreview from './pages/ImportPreview'
 import ImportPaste from './pages/ImportPaste'
 import Review from './pages/Review'
 import Settings from './pages/Settings'
+import Lessons from './pages/Lessons'
+import LessonWeek from './pages/LessonWeek'
+import LessonDetail from './pages/LessonDetail'
+import LessonImport from './pages/LessonImport'
+import LessonQuiz from './pages/LessonQuiz'
 import { startDict } from './data/entry'
 
 // 一打開 App 就在背景載入離線字典
@@ -33,6 +38,11 @@ export default function App() {
               <Route path="/phrase/:id" element={<PhraseDetail />} />
               <Route path="/flashcard" element={<Flashcard />} />
               <Route path="/quiz" element={<Quiz />} />
+              <Route path="/lessons" element={<Lessons />} />
+              <Route path="/lessons/import" element={<LessonImport />} />
+              <Route path="/lessons/quiz" element={<LessonQuiz />} />
+              <Route path="/lessons/week/:monday" element={<LessonWeek />} />
+              <Route path="/lessons/:id" element={<LessonDetail />} />
               <Route path="/books" element={<Books />} />
               <Route path="/books/:id" element={<BookDetail />} />
               <Route path="/import" element={<Import />} />

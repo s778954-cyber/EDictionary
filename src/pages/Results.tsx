@@ -8,7 +8,7 @@ import { BookPicker } from '../components/BookPicker'
 import { IconCheck, IconClose, IconPlus } from '../components/Icons'
 import { useToast } from '../components/Toast'
 import { useSettings } from '../settings'
-import { mainPos, norm, searchDict, zhText } from '../data/dict'
+import { mainPos, norm, phraseKeys, searchDict, suggestPhrases, zhText } from '../data/dict'
 import { db, ensureEntry } from '../data/db'
 import { useMemberships } from '../data/books'
 import { entryPath, guessType, saveToBooks, startDict, useDict, viewOf } from '../data/entry'
@@ -40,7 +40,7 @@ export default function Results() {
   const s = norm(q)
   // 自己存的（含連網補查、手動新增的）先比對，再接字典結果
   const own: Row[] = s
-    ? mine.filter((e) => e.id.startsWith(s) || (e.zh && e.zh.includes(q.trim()))).map((e) => ({ id: e.id, text: e.text, type: e.type, pos: e.pos, zh: e.zh, en: e.en }))
+    ? mine.filter((e) => e.id.startsWith(s) || sameKeys(e.id, s) || (e.zh && e.zh.includes(q.trim()))).map((e) => ({ id: e.id, text: e.text, type: e.type, pos: e.pos, zh: e.zh, en: e.en }))
     : []
   const fromDict: Row[] = searchDict(q).map((d) => {
     const rec = mine.find((m) => m.id === d.text)
@@ -50,6 +50,11 @@ export default function Results() {
   const saved = new Set(ms.map((m) => m.entryId))
   const exact = !!s && results.some((r) => r.id === s)
   const isEnglish = !!s && /^[a-z][a-z' -]*$/.test(s)
+  // 片語拼錯（be tired up）→ 找只差一兩個字母的片語給你點
+  const close = results.some((r) => r.id === s || sameKeys(r.id, s))
+  const suggest = s && status === 'ready' && !close && isEnglish && s.includes(' ')
+    ? suggestPhrases(s, mine.filter((e) => e.type === 'phrase').map((e) => e.text)).filter((x) => !results.some((r) => r.id === x))
+    : []
 
   const addManual = async () => {
     const type = guessType(s)
@@ -122,6 +127,17 @@ export default function Results() {
         {s && status === 'ready' && results.length === 0 && <p className="hint">{t('noResults')}</p>}
       </div>
 
+      {suggest.length > 0 && (
+        <div className="stack g8">
+          <span className="lab">{t('didYouMean')}</span>
+          <div className="row-h" style={{ flexWrap: 'wrap' }}>
+            {suggest.map((x) => (
+              <button key={x} type="button" className="btn-outline mono" onClick={() => { setText(x); setQ(x) }}>{x}</button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {s && status === 'ready' && !exact && isEnglish && (
         <div className="dashed-box" style={{ marginTop: 6 }}>
           <span className="intro">{t(guessType(s) === 'phrase' ? 'notFoundPhrase' : 'notFoundHint', { word: q.trim() })}</span>
@@ -143,6 +159,12 @@ export default function Results() {
       )}
     </Page>
   )
+}
+
+/** 兩個寫法是不是同一個片語（be tied up ＝ tied up ＝ tie up） */
+function sameKeys(a: string, b: string) {
+  const ka = [a, ...phraseKeys(a)]
+  return [b, ...phraseKeys(b)].some((k) => ka.includes(k))
 }
 
 /** 在搜尋結果直接加入單字本 */

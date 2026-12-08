@@ -27,7 +27,7 @@ export function BookPicker({
   onSave: (bookIds: string[]) => void
 }) {
   const { t, lang } = useSettings()
-  const books = useBooks().filter((b) => !(hideInbox && b.kind === 'inbox'))
+  const books = useBooks().filter((b) => b.kind !== 'lesson' && !(hideInbox && b.kind === 'inbox'))
   const [sel, setSel] = useState<string[]>(initial)
   const [name, setName] = useState('')
   const toggle = (id: string) => setSel(sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id])

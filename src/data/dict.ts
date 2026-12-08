@@ -115,6 +115,8 @@ export function searchDict(q: string, limit = 40): DictEntry[] {
   add(byText.get(s))
   const l = lemmaOf.get(s)
   if (l) add(byText.get(l))
+  // 片語的其他寫法：be tied up → tied up → tie up；recharge my battery → recharge one's battery
+  for (const v of phraseKeys(s)) add(byText.get(v))
   const prefix: DictEntry[] = []
   const inPhrase: DictEntry[] = []
   const token = new RegExp(`(^| )${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( |$)`)
@@ -129,6 +131,63 @@ export function searchDict(q: string, limit = 40): DictEntry[] {
   inPhrase.sort(byRank)
   for (const e of [...prefix.slice(0, 25), ...inPhrase]) add(e)
   return out.slice(0, limit)
+}
+
+// ── 片語的其他寫法 ──
+const OWNERS = /\b(my|your|his|her|its|our|their|one's|someone's|somebody's|sb's)\b/g
+/**
+ * 一個片語可能的寫法（不含自己）：
+ * 1. 拿掉開頭的 be／to／get（be tied up → tied up）
+ * 2. 第一個字換成原形（tied up → tie up）
+ * 3. my、your…和 one's、someone's 互換（recharge my battery ↔ recharge one's battery）
+ */
+export function phraseKeys(text: string): string[] {
+  const s = norm(text)
+  if (!s.includes(' ')) return []
+  const base = [s]
+  const stripped = s.replace(/^(be|to|get) /, '')
+  if (stripped !== s && stripped.includes(' ')) base.push(stripped)
+  const withLemma = base.flatMap((p) => {
+    const [head, ...rest] = p.split(' ')
+    const l = lemmaOf.get(head)
+    return l ? [p, [l, ...rest].join(' ')] : [p]
+  })
+  const out = withLemma.flatMap((p) => (p.search(OWNERS) >= 0 ? [p, p.replace(OWNERS, "one's"), p.replace(OWNERS, "someone's")] : [p]))
+  return [...new Set(out)].filter((p) => p !== s)
+}
+
+/** 兩個字串差幾個字母（編輯距離），超過 max 就提早放棄 */
+function distance(a: string, b: string, max: number) {
+  if (Math.abs(a.length - b.length) > max) return max + 1
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]
+    let best = i
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+      if (cur[j] < best) best = cur[j]
+    }
+    if (best > max) return max + 1
+    prev = cur
+  }
+  return prev[b.length]
+}
+
+/** 拼錯的片語：找字典裡只差 1–2 個字母的片語（be tired up → tied up），最多 3 個 */
+export function suggestPhrases(text: string, extra: string[] = []): string[] {
+  const s = norm(text)
+  if (!s.includes(' ') || s.length < 5) return []
+  const tries = [s, ...phraseKeys(s)]
+  const found: { t: string; d: number; r: number }[] = []
+  const check = (t: string, r: number) => {
+    let d = 9
+    for (const q of tries) d = Math.min(d, distance(q, t, 2))
+    if (d > 0 && d <= 2) found.push({ t, d, r })
+  }
+  for (const e of words) if (e.type === 'phrase') check(e.text, e.rank)
+  for (const t of extra) check(norm(t), 0)
+  found.sort((a, b) => a.d - b.d || a.r - b.r)
+  return [...new Set(found.map((f) => f.t))].slice(0, 3)
 }
 
 // ── 詞形變化 ──

@@ -21,7 +21,8 @@ npm run dev      # 開發模式，終端機會顯示網址
 - `src/data/`：字典讀取與搜尋（dict.ts）、手機資料庫（db.ts）、連網補查（online.ts）、發音（speak.ts）、Excel 匯入（importFile.ts）
 - `public/dict/`：離線字典檔（由 `scripts/build-dict.mjs` 產生）與授權聲明 NOTICE.txt
 - `scripts/build-dict.mjs`：在電腦上把 ECDICT、WordNet 轉成字典檔
-- `src/pages/`：11 個畫面，一個檔案一個畫面
+- `src/pages/`：一個檔案一個畫面（含課程：Lessons、LessonWeek、LessonDetail、LessonImport、LessonQuiz）
+- `src/data/lesson.ts`、`src/data/lessonQuiz.ts`：讀 NotebookLM 課堂筆記、依週分組、課程測驗出題
 - `src/settings.tsx`：語言、外觀、字體大小設定
 
 ## 階段 0 的決定
