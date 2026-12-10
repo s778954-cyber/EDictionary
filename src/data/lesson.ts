@@ -222,7 +222,7 @@ function parseBlocks(blocks: Block[], fileName: string): Omit<LessonRec, 'id' | 
 }
 
 /** 讀筆記規則的版本（貼上頁顯示，確認手機上是不是新版） */
-export const PARSER_VERSION = '2026-12-10c'
+export const PARSER_VERSION = '2026-12-10d'
 
 export const today = () => {
   const d = new Date()
@@ -369,7 +369,8 @@ function mdTables(t: string): string {
 function tableText(t: string): string {
   const start = t.search(/單字\s*[/／]\s*片語/)
   if (start < 0) return t
-  const ROW = /([A-Z][A-Za-z'’-]*(?: [a-zA-Z'’-]+)*?)(?:\(([A-Za-z'’ -]+)\))?((?:adj|adv|n|v|phr|prep|conj|pron)\.(?:\s*\((?:adj|adv|n|v)\.\))?)(?=\S)/g
+  // 一列：英文（可有「Mind if... / Do you mind if...」）＋緊接詞性（n. phr.、adv. / n.、v. (3rd person)、adj.(n.)）
+  const ROW = /([A-Z][A-Za-z'’-]*(?:(?:\.{3}|…)?(?:\s[/／])?\s[A-Za-z'’-]+)*?(?:\.{3}|…)?)(?:\(([A-Za-z'’ -]+)\))?((?:(?:adj|adv|n|v|phr|prep|conj|pron)\.\s*(?:[/／]\s*)?)+(?:\([^)（）]{1,15}\))?)(?=\S)/g
   ROW.lastIndex = start
   const first = ROW.exec(t)
   if (!first || first.index - start > 120) return t
@@ -381,14 +382,27 @@ function tableText(t: string): string {
   const re = new RegExp(ROW.source, 'g')
   const hits = [...body.matchAll(re)]
   hits.forEach((h, i) => {
-    const after = body.slice(h.index! + h[0].length, i + 1 < hits.length ? hits[i + 1].index : body.length).trim()
-    const mm = after.match(/^(.*?。)([^。，,]{1,40}?)((?:指|比|用於|表示|形容|意指|意思是).*)$/)
+    let after = body.slice(h.index! + h[0].length, i + 1 < hits.length ? hits[i + 1].index : body.length).trim()
+    // 例句欄：引號包起來的英文句子
+    const examples: string[] = []
+    after = after.replace(/[*_]?["“]([^"“”]{8,}?)["”][*_]?\s*(?:[/／]\s*)?/g, (_, x: string) => {
+      if (/[a-z]/i.test(x) && !hasZh(x)) { examples.push(x.trim()); return '' }
+      return _
+    }).trim()
+    const m0 = after.match(/^(.*?。)([^。，,]{1,40}?)((?:指|比|用於|表示|形容|意指|意思是).*)$/)
+    // 「老師解析為比一般…」不是中文意思
+    const mm = m0 && !/解析|老師|說明|Reid|Clinton|[A-Za-z]{3}/.test(m0[2]) ? m0 : null
+    let [word, ...alts] = h[1].split(/\s+[/／]\s+/)
+    let pos = h[3]
+    // 「Upstairsadv.」會被切成 Upstairsad＋v.，補回 adv.
+    if (/ad$/.test(word) && /^v\./.test(pos)) { word = word.slice(0, -2); pos = `ad${pos}` }
     rows.push({
-      text: h[1].trim(),
-      pos: h[3].replace(/\s+/g, ''),
+      text: word.replace(/\.{3}|…/g, '').trim(),
+      pos: pos.replace(/\s*\(([a-z]+\.)\)\s*$/i, '/$1').replace(/\s*\([^)]*\)\s*$/, '').replace(/\s*[/／]\s*/g, '/').trim(),
       context: mm ? mm[1] : after,
       zh: mm ? mm[2].trim() : '',
-      note: (h[2] ? `相關詞：${h[2]}。` : '') + (mm ? mm[3] : ''),
+      note: (h[2] ? `相關詞：${h[2]}。` : '') + (alts.length ? `也可以說：${alts.join(' / ')}。` : '') + (mm ? mm[3] : ''),
+      examples,
     })
   })
   if (!rows.length) return t
@@ -424,6 +438,8 @@ export function parseLessonHtml(html: string, fileName = '') {
 export function parseLessonText(txt: string, fileName = '') {
   // 看不見的方向符號、零寬字元（iPhone 複製常夾帶）會讓「英文開頭」之類的判斷失效，先拿掉
   txt = txt.replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\ufe0e\ufe0f]/g, '')
+  // NotebookLM 畫面字（「36 個來源」）整行拿掉
+  txt = txt.split(/\r\n?|\n/).filter((l) => !UI_LINE.test(l.trim())).join('\n')
   // iPhone 複製的文字可能用特殊換行、不斷行空白、引用編號 [1]，先整理乾淨
   const squashed = txt.split(/\r\n?|\n|[\u2028\u2029\u0085]/).filter((x) => x.trim()).length <= 3
   const t0 = txt
