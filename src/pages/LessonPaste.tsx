@@ -5,7 +5,7 @@ import { Page } from '../components/Page'
 import { BackButton } from '../components/Common'
 import { useToast } from '../components/Toast'
 import { useSettings } from '../settings'
-import { parseLessonText, setPendingLesson } from '../data/lesson'
+import { PARSER_VERSION, parseLessonText, setPendingLesson } from '../data/lesson'
 
 export default function LessonPaste() {
   const { t } = useSettings()
@@ -31,6 +31,7 @@ export default function LessonPaste() {
       <p className="sub" style={{ margin: 0 }}>{t('lessonPasteHint')}</p>
       <textarea className="paste-box" value={text} onChange={(e) => setText(e.target.value)} placeholder={t('lessonPastePlaceholder')} rows={14} />
       <button type="button" className="btn-big" disabled={!text.trim()} onClick={go}>{t('lessonPasteRead')}</button>
+      <span className="sub mono" style={{ textAlign: 'center', color: 'var(--text-3)' }}>v{PARSER_VERSION}</span>
     </Page>
   )
 }

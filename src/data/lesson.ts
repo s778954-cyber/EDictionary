@@ -221,6 +221,9 @@ function parseBlocks(blocks: Block[], fileName: string): Omit<LessonRec, 'id' | 
   }
 }
 
+/** 讀筆記規則的版本（貼上頁顯示，確認手機上是不是新版） */
+export const PARSER_VERSION = '2026-12-10c'
+
 export const today = () => {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -419,6 +422,8 @@ export function parseLessonHtml(html: string, fileName = '') {
 
 /** 純文字／Markdown（從 NotebookLM 直接複製貼上也可以） */
 export function parseLessonText(txt: string, fileName = '') {
+  // 看不見的方向符號、零寬字元（iPhone 複製常夾帶）會讓「英文開頭」之類的判斷失效，先拿掉
+  txt = txt.replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\ufe0e\ufe0f]/g, '')
   // iPhone 複製的文字可能用特殊換行、不斷行空白、引用編號 [1]，先整理乾淨
   const squashed = txt.split(/\r\n?|\n|[\u2028\u2029\u0085]/).filter((x) => x.trim()).length <= 3
   const t0 = txt
