@@ -20,6 +20,7 @@
 | 同反義詞、衍生詞 | WordNet 3.1（npm `wordnet-db`，Princeton 授權，版權聲明在 `public/dict/NOTICE.txt`），輸出 `public/dict/wordnet.tsv` |
 | Excel／Word 匯入 | read-excel-file（.xlsx）＋自寫 CSV 讀取；mammoth（.docx，轉成 HTML 後表格當表格讀、段落用規則找字，`src/data/importText.ts`）。SheetJS 官方下載點在開發環境連不到、npm 上的舊版有已知漏洞，所以不用 |
 | 例句 | Tatoeba（CC BY 2.0 FR），`scripts/build-examples.mjs` 從英文句庫挑每字 1–2 句（7–10 字、用字簡單優先），輸出 `public/dict/examples.tsv`（2.45 MB，24,425 字＋5,028 片語；有 Tatoeba 中文翻譯的句子優先，約 25% 有翻譯，OpenCC 轉台灣繁體），離線可用；沒有時才連網找 |
+| 例句自動翻譯 | MyMemory 免費翻譯 API（`src/data/translate.ts`，不用金鑰、0 成本、要連網、每天有額度）。例句沒有中文時自動翻成台灣繁體，標「機器翻譯」，跟著眼睛隱藏；翻過的存在 localStorage `edict.mt.v1`（最多 3000 句）不再連網；額度用完或失敗就停一陣子、顯示原本的「＋ 中文翻譯」。開發環境連不到，只用模擬回應測過 |
 | 例句核對 | LanguageTool 公開 API（`src/data/grammar.ts`），只在按「檢查例句」時送、每分鐘上限 20 次；要連網 |
 | 拆音節 | Hypher + hyphenation.en-us |
 | 發音 | 手機內建語音為主；Free Dictionary API 音檔只當加分（iPhone 實測 404） |
@@ -94,6 +95,7 @@ Reid，程式新手。請用白話、簡單的方式說明；每一步先說明�
   - **iPhone 複製的表格**（2026-12-10，Reid 在 iPhone 貼上後 0 個字、標題變成「36 個來源」）：`looseTables` 把「一列一行、Tab 隔開」和「每格自己一行」的單字表轉回 Markdown 表格；`UI_LINE` 略過 NotebookLM 畫面字（「36 個來源」等）；日期改成也從內文前 30 行找；文字一律用「Markdown 規則」和「純文字規則」各讀一次，取找到比較多字的。Reid 實際貼的原文還沒拿到，用 1209 原文模擬兩種複製格式測過。之後也先拿掉看不見的方向符號／零寬字元（\u200e 等，iPhone 複製常夾帶，會讓「英文開頭」判斷失效）。貼上頁下方顯示讀取規則版本 `PARSER_VERSION`（`src/data/lesson.ts`），用來確認手機是不是新版；每次改讀取規則要更新它。
   - **iPhone 實際格式確認**（2026-12-10，Reid 截圖，版本 2026-12-10d）：iPhone 從 NotebookLM 複製 1209 筆記是「36 個來源」＋**整份黏成一行**，Markdown 表格的格子也直接黏在一起（`Indirect Questionsn. phr.Reid 聽取…"We use…"Drowsyadj.…`）。`tableText` 現在支援：多個詞性（n. phr.、adv. / n.、v. (3rd person)、phr. (Slang)）、`Mind if... / Do you mind if...`、引號裡的英文句子當例句、`Upstairsadv.` 被切成 ad＋v. 時補回；「老師解析為」不會被當成中文意思。用 1209 原文模擬這種黏成一行的格式測過：9 個字、例句、日期都正確。
 - **課程與單字本整合**（2026-12-08，Reid 要求）：課程頁點字 → 直接到一般的單字／片語詳情頁（右邊 ▾ 才展開語境）。詳情頁多一塊「課堂筆記」（`src/components/LessonNotes.tsx`）：這個字出現在哪幾堂課、課堂語境、解析，點日期回那堂課。選單字本面板最下面多「課程」（最近 8 堂＋已勾的），可以把任何字加進某堂課或拿掉；`setBooks` 現在也管課程單字本，並同步 `lessons.words`。
+- **例句自動中文翻譯**（2026-12-10，Reid 要求）：單字／片語頁的例句沒有中文時自動翻譯（見技術表），跟著眼睛隱藏、可點＊＊＊偷看；按「修改」會預填機器翻譯，存下來就變成自己的翻譯。課程頁、閃卡背面的例句還沒接。
 - **片語搜尋修正**（2026-12-08）：搜尋片語會自動試其他寫法：拿掉開頭 be／to／get、第一個字換原形（be tied up → tied up → tie up）、my／your… 與 one's 互換（recharge my battery → recharge one's battery）。拼錯的片語會出現「你是不是要找」（編輯距離 ≤ 2，例：be tired up → be tied up、tie up）。程式在 `src/data/dict.ts` 的 `phraseKeys`、`suggestPhrases`。
 
 ## 下一步

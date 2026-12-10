@@ -262,6 +262,8 @@ const zh = {
   lessonNotesNone: '這堂課有收這個字，還沒有語境或解析。',
   pickLessons: '課程',
   lessonExpand: '看語境與解析',
+  machineZh: '機器翻譯',
+  translating: '翻譯中…',
   navLessons: '課程',
   didYouMean: '你是不是要找',
   lessonsTitle: '課程',

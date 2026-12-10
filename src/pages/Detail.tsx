@@ -1,5 +1,6 @@
 // 3 單字詳情：右上角中／EN 切換（切整個 App）、可隱藏中文。
 import { useEffect, useState } from 'react'
+import { useAutoZh } from '../data/translate'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { AddExample, BackButton, EditableZh, EyeToggle, Highlight, LangToggle, MySentence, Speaker, Syllables } from '../components/Common'
@@ -205,6 +206,8 @@ export function ExampleList({
   const [editing, setEditing] = useState<string | null>(null) // 正在改翻譯的那句（用英文當識別）
   const [peek, setPeek] = useState<Set<string>>(new Set()) // 隱藏時點一下偷看的
   const list = [...examples, ...online.map((o) => ({ text: o.text, zh: o.zh, id: undefined, bookId: undefined }))]
+  // 沒有中文的例句自動翻譯（機器翻譯，跟著眼睛一起隱藏）
+  const auto = useAutoZh(list.filter((x) => !x.zh).map((x) => x.text))
   if (!list.length) return <p className="hint" style={{ margin: 0 }}>{t('noExamples')}</p>
   const hl = (s: string) => targets.find((w) => s.toLowerCase().includes(w.toLowerCase()))
   return (
@@ -212,6 +215,8 @@ export function ExampleList({
       {list.map((x, i) => {
         const label = bookLabel?.(x.bookId)
         const open = showZh || peek.has(x.text)
+        const mt = !x.zh ? auto.map.get(x.text) : undefined
+        const zh = x.zh || mt
         return (
           <div key={x.id ?? `o${i}`} className="panel tight example-row">
             <div className="grow stack g8">
@@ -221,7 +226,7 @@ export function ExampleList({
               {editing === x.text ? (
                 <EditableZh
                   id={`exzh${i}`}
-                  value={x.zh ?? ''}
+                  value={x.zh ?? auto.map.get(x.text) ?? ''}
                   label={t('exZhLabel')}
                   placeholder={t('exZhPlaceholder')}
                   onCancel={() => setEditing(null)}
@@ -230,15 +235,18 @@ export function ExampleList({
                     setEditing(null)
                   }}
                 />
-              ) : x.zh ? (
+              ) : zh ? (
                 open ? (
                   <span className="ex-zh">
-                    {x.zh}
+                    {zh}
+                    {mt && <span className="tg muted">{t('machineZh')}</span>}
                     <button type="button" className="link-btn" onClick={() => setEditing(x.text)}>{t('editExZh')}</button>
                   </span>
                 ) : (
                   <button type="button" className="ex-zh masked" aria-label={t('showZh')} onClick={() => setPeek(new Set(peek).add(x.text))}>{t('stars')}</button>
                 )
+              ) : auto.busy ? (
+                <span className="ex-zh-add sub">{t('translating')}</span>
               ) : (
                 <button type="button" className="link-btn ex-zh-add" onClick={() => setEditing(x.text)}>{t('addExZh')}</button>
               )}

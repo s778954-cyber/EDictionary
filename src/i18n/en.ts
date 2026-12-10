@@ -251,6 +251,8 @@ const en: Messages = {
   lessonNotesNone: 'Saved in this class, no notes yet.',
   pickLessons: 'Classes',
   lessonExpand: 'Show class notes',
+  machineZh: 'Machine',
+  translating: 'Translating…',
   navLessons: 'Classes',
   didYouMean: 'Did you mean',
   lessonsTitle: 'Classes',
