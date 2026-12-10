@@ -43,6 +43,8 @@ const LABEL = {
   example: /^(課堂|延伸|額外|更多|新)?(句型|例句)\d*$/,
 }
 const QUIZ_HEAD = /測驗|測試|考題|練習題|小考|quiz/i
+/** NotebookLM 畫面上的字（「36 個來源」「Saved responses are view only」），不是筆記內容 */
+const UI_LINE = /^\d+\s*個來源$|^\d+\s*sources?$|^(來源|工作室|對話|Studio|Chat|Sources|筆記|Note)$/i
 const VOCAB_SEC = /單字|片語|詞彙解析|vocab/i
 
 /** 「標籤：內容」→ [標籤, 內容]；不是就回傳 null */
@@ -119,6 +121,7 @@ function parseBlocks(blocks: Block[], fileName: string): Omit<LessonRec, 'id' | 
     if (/^h\d$/.test(b.tag)) {
       word = null
       exMode = false
+      if (!title && UI_LINE.test(text)) continue
       if (!title) { title = text; continue }
       quiz = QUIZ_HEAD.test(text)
       if (quiz) { sec = null; continue }
@@ -208,8 +211,8 @@ function parseBlocks(blocks: Block[], fileName: string): Omit<LessonRec, 'id' | 
   }
 
   return {
-    date: findDate(title, summary, fileName) ?? today(),
-    title: title || fileName.replace(/\.[a-z]+$/i, ''),
+    date: findDate(title, summary, fileName, blocks.slice(0, 30).map((b) => b.text).join(' ')) ?? today(),
+    title: title || clean(blocks.find((b) => clean(b.text) && !UI_LINE.test(clean(b.text)))?.text ?? '') || fileName.replace(/\.[a-z]+$/i, ''),
     summary,
     words,
     sections: sections.filter((s) => !vocabSecs.has(s) && (s.groups.length || s.intro)),
@@ -288,6 +291,53 @@ function wordBlocks(r: Row): Block[] {
   ]
 }
 
+
+
+/**
+ * 手機複製表格常變成：一列一行、格子用 Tab 隔開；或每一格自己一行。都轉回 Markdown 表格（| a | b |）。
+ * 只處理表頭第一格是「單字 / 片語」這種單字表。
+ */
+function looseTables(t: string): string {
+  const lines = t.split('\n')
+  const out: string[] = []
+  const isHead = (x: string) => /^\s*單字\s*[/／]?\s*片語/.test(x)
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    // Tab 隔開：表頭那一行有 Tab，往下每行有 Tab 的都是一列
+    if (isHead(line) && line.includes('\t')) {
+      while (i < lines.length && lines[i].includes('\t')) {
+        out.push(`| ${lines[i].split('\t').map((x) => x.trim()).join(' | ')} |`)
+        i++
+      }
+      i--
+      continue
+    }
+    // 每格一行：表頭「單字 / 片語」下面幾行也是表頭（到第一個英文開頭的行為止）
+    if (isHead(line) && !line.includes('|')) {
+      const head = [line.trim()]
+      let j = i + 1
+      while (j < lines.length && lines[j].trim() && !/^[A-Za-z*"“]/.test(lines[j].trim()) && head.length < 6) head.push(lines[j++].trim())
+      const k = head.length
+      if (k < 2) { out.push(line); continue }
+      const cells: string[] = []
+      while (j < lines.length) {
+        const x = lines[j].trim()
+        if (!x) { j++; continue }
+        // 每列的第一格要是英文、下一格看起來像詞性，不然表格結束
+        if (cells.length % k === 0 && !(/^[*]*[A-Za-z]/.test(x) && /^(adj|adv|n|v|phr|prep|conj|pron)\./i.test((lines[j + 1] ?? '').trim()))) break
+        cells.push(x)
+        j++
+      }
+      if (cells.length < k) { out.push(line); continue }
+      out.push(`| ${head.join(' | ')} |`)
+      for (let r = 0; r + k <= cells.length; r += k) out.push(`| ${cells.slice(r, r + k).join(' | ')} |`)
+      i = j - 1
+      continue
+    }
+    out.push(line)
+  }
+  return out.join('\n')
+}
 
 /** Markdown 表格（| 單字 | 詞性 | … |）：單字表變成一般單字格式；其他表格（對照表）變成一行一列 */
 function mdTables(t: string): string {
@@ -381,14 +431,14 @@ export function parseLessonText(txt: string, fileName = '') {
     .replace(/[（]/g, '（').replace(/[）]/g, '）')
     // 項目符號（• ◦ ▪）前面一定換行：iPhone 複製 NotebookLM 時常常整份變成一行
     .replace(/\s*([•◦▪●○■□])\s*/g, '\n$1 ')
-  const t1 = tableText(mdTables(t0))
+  const t1 = tableText(mdTables(looseTables(t0)))
   const t = squashed ? oneLine(t1) : t1
-  const hasMd = /\*\*|^#{1,6}\s/m.test(t)
+  // 兩種規則都讀一次（照原文有沒有 Markdown 決定先後），取找到比較多字、段落的那個
+  const hasMd = /\*\*|^#{1,6}\s/m.test(t0)
   const a = parseTextAs(t, fileName, !hasMd)
-  if (a.words.length || !hasMd) return a
-  // 有 Markdown 但沒找到字：改用純文字的規則再試一次
-  const b = parseTextAs(t.replace(/\*\*|^#{1,6}\s+/gm, ''), fileName, true)
-  return b.words.length ? b : a
+  const b = parseTextAs(hasMd ? t.replace(/^#{1,6}\s+/gm, '') : t, fileName, hasMd)
+  const score = (r: typeof a) => r.words.length * 100 + r.sections.length
+  return score(b) > score(a) ? b : a
 }
 
 /** 整份幾乎沒換行時，自己切開：段落編號「1. 」、英文括號標題後面直接接中文、第一行標題 */
@@ -409,7 +459,7 @@ function parseTextAs(txt: string, fileName: string, plain: boolean) {
   const blocks: Block[] = []
   for (const raw of txt.split('\n')) {
     const line = raw.trim()
-    if (!line) continue
+    if (!line || UI_LINE.test(line)) continue
     const h = line.match(/^#{1,6}\s+(.*)$/)
     const li = line.match(/^(?:[-*•‧·◦▪●○■□]|\d+\.)\s*(.*)$/)
     const body = h?.[1] ?? li?.[1] ?? line
