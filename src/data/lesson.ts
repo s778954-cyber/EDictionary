@@ -151,7 +151,7 @@ function parseBlocks(blocks: Block[], fileName: string): Omit<LessonRec, 'id' | 
       for (const head of heads) {
         word = words.find((w) => w.entryId === norm(head.text)) ?? null
         if (!word) {
-          word = { entryId: norm(head.text), text: head.text, pos: head.pos, zh: head.zh, examples: [] }
+          word = { entryId: norm(head.text), text: head.text, pos: head.pos, zh: head.zh === NOZH ? '' : head.zh, examples: [] }
           words.push(word)
         }
         sameLine.push(word)
@@ -235,8 +235,10 @@ export async function readLessonFile(file: File) {
 
 
 // ── 表格（單字｜詞性｜課堂語境｜中文與解析）──
-type Row = { text: string; pos: string; zh: string; context?: string; note?: string }
-const POS_RE = /^(?:(?:adj|adv|n|v|phr|prep|conj|pron|v\. phr|phr\. v)\.\s*(?:\(\s*(?:adj|adv|n|v)\.\s*\))?\s*[/／]?\s*)+$/i
+type Row = { text: string; pos: string; zh: string; context?: string; note?: string; examples?: string[] }
+/** 表格沒給中文時先放這個（標題行要有中文才認得出來），存的時候改用字典的中文 */
+const NOZH = '（字典）'
+const POS_HEAD = /^((?:adj|adv|n|v|phr|prep|conj|pron)\.(?:\s*[/／]?\s*(?:adj|adv|n|v|phr)\.)*)/i
 
 /** 「難堪的、尷尬的指因某事…」→ 中文意思＋解析 */
 function splitMeaning(s: string): { zh: string; note: string } {
@@ -245,33 +247,69 @@ function splitMeaning(s: string): { zh: string; note: string } {
 }
 
 function rowToWord(cells: string[], header: string[]): Row | null {
-  const c = cells.filter(Boolean)
-  if (c.length < 2 || !/^[A-Za-z]/.test(c[0]) || hasZh(c[0])) return null
-  const m = c[0].match(/^([A-Za-z][A-Za-z'’ -]*?)\s*(?:\(([A-Za-z'’ -]+)\))?$/)
+  const c = cells.map((x) => x.replace(/\*\*|`/g, '').replace(/^\*(.+)\*$/, '$1').trim())
+  // 有表頭時，第一欄要像「單字／片語」才算單字表（排除「直接問句 vs. 間接問句」這種對照表）
+  if (header.length && !/單字|片語|詞彙|word|vocab|phrase/i.test(header[0] ?? '')) return null
+  if (c.filter(Boolean).length < 2 || !/^[A-Za-z]/.test(c[0]) || hasZh(c[0])) return null
+  // 「Mind if... / Do you mind if...」→ 第一個寫法當單字，其他放解析
+  const [first, ...alts] = c[0].split(/\s+[/／]\s+/)
+  const m = first.match(/^([A-Za-z][A-Za-z'’ .-]*?)\s*(?:\(([A-Za-z'’ -]+)\))?$/)
   if (!m) return null
-  const posI = c.findIndex((x, i) => i > 0 && POS_RE.test(x))
-  const pos = posI > 0 ? c[posI].replace(/\s+/g, '') : ''
-  const rest = c.slice(posI > 0 ? posI + 1 : 1)
-  const h = header.filter(Boolean).slice(posI > 0 ? posI + 1 : 1)
+  const text = m[1].replace(/\.{2,}|…/g, '').trim()
+  const posI = c.findIndex((x, i) => i > 0 && x.length < 30 && !hasZh(x) && POS_HEAD.test(x))
+  const pos = posI > 0 ? c[posI].match(POS_HEAD)![1].replace(/\s*[/／]\s*/g, '/').replace(/\.(?=[a-z])/gi, '. ') : ''
+  const skip = posI > 0 ? posI + 1 : 1
+  const rest = c.slice(skip)
+  const h = header.slice(skip)
   let context = ''
   let mean = ''
+  const examples: string[] = []
   rest.forEach((x, i) => {
-    if (/語境|情境|案例/.test(h[i] ?? '')) context = x
-    else if (/解析|意涵|中文|意思|意義/.test(h[i] ?? '')) mean = x
+    if (!x) return
+    const hh = h[i] ?? ''
+    if (/例句|語料|例子|example/i.test(hh) || (!hasZh(x) && /^["“]?[A-Z]/.test(x) && x.split(' ').length >= 3)) examples.push(x.replace(/^["“]|["”]$/g, ''))
+    else if (/語境|情境|案例/.test(hh)) context = x
+    else if (/解析|意涵|中文|意思|意義/.test(hh)) mean = x
     else if (!context && rest.length > 1 && i === 0) context = x
     else mean = mean ? `${mean} ${x}` : x
   })
   const { zh, note } = splitMeaning(mean)
-  return { text: m[1].trim(), pos, zh, context, note: [m[2] ? `相關詞：${m[2]}。` : '', note].join('') }
+  const extra = [m[2] ? `相關詞：${m[2]}。` : '', alts.length ? `也可以說：${alts.join(' / ')}。` : '', note].join('')
+  return { text, pos, zh, context, note: extra, examples }
 }
 
 function wordBlocks(r: Row): Block[] {
   const b = (text: string): Block => ({ tag: 'li', text, strong: '', em: '' })
   return [
-    { tag: 'li', text: `${r.text} (${(r.pos || 'phr.').replace(/\s*\(([^)]+)\)/g, '/$1')}) ${r.zh || '—'}`, strong: r.text, em: '' },
+    { tag: 'li', text: `${r.text} (${(r.pos || 'phr.').replace(/\s*\(([^)]+)\)/g, '/$1')}) ${r.zh || NOZH}`, strong: r.text, em: '' },
     ...(r.context ? [b(`課堂發問語境：${r.context}`)] : []),
     ...(r.note ? [b(`詳細解析：${r.note}`)] : []),
+    ...(r.examples ?? []).map((x) => b(`課堂句型：${x}`)),
   ]
+}
+
+
+/** Markdown 表格（| 單字 | 詞性 | … |）：單字表變成一般單字格式；其他表格（對照表）變成一行一列 */
+function mdTables(t: string): string {
+  const lines = t.split('\n')
+  const out: string[] = []
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^\s*\|.*\|\s*$/.test(lines[i])) { out.push(lines[i]); continue }
+    const rows: string[][] = []
+    while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) {
+      const cells = lines[i].trim().slice(1, -1).split('|').map((x) => x.trim())
+      if (!cells.every((x) => /^:?-{2,}:?$/.test(x))) rows.push(cells)
+      i++
+    }
+    i--
+    const [header, ...body] = rows
+    for (const r of body) {
+      const w = rowToWord(r, header)
+      if (w) out.push(...wordBlocks(w).map((b, k) => (k ? `  - ${b.text}` : `- **${w.text}** ${b.text.slice(w.text.length).trim()}`)))
+      else out.push(`- ${r.map((x) => x.replace(/\*\*|`/g, '')).filter(Boolean).join(' → ')}`)
+    }
+  }
+  return out.join('\n')
 }
 
 /** 複製時表格被壓成一串字：「單字 / 片語詞性…Embarrassed(Embarrassment)adj.(n.)Reid 在…」→ 一列一個字 */
@@ -334,13 +372,16 @@ export function parseLessonText(txt: string, fileName = '') {
   // iPhone 複製的文字可能用特殊換行、不斷行空白、引用編號 [1]，先整理乾淨
   const squashed = txt.split(/\r\n?|\n|[\u2028\u2029\u0085]/).filter((x) => x.trim()).length <= 3
   const t0 = txt
+    // HTML 字元（&amp;）、Markdown 跳脫（1\.）
+    .replace(/&amp;/g, '&').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/\\([.\-*_#|()[\]!`])/g, '$1')
     .replace(/\r\n?|[\u2028\u2029\u0085]/g, '\n')
     .replace(/[\u00a0\u2000-\u200b\u202f\u3000\ufeff]/g, ' ')
     .replace(/\s*\[\d+(?:[,，、-]\s*\d+)*\]/g, '')
     .replace(/[（]/g, '（').replace(/[）]/g, '）')
     // 項目符號（• ◦ ▪）前面一定換行：iPhone 複製 NotebookLM 時常常整份變成一行
     .replace(/\s*([•◦▪●○■□])\s*/g, '\n$1 ')
-  const t1 = tableText(t0)
+  const t1 = tableText(mdTables(t0))
   const t = squashed ? oneLine(t1) : t1
   const hasMd = /\*\*|^#{1,6}\s/m.test(t)
   const a = parseTextAs(t, fileName, !hasMd)
@@ -425,7 +466,9 @@ function entryFor(w: { text: string; pos: string; zh: string }): EntryRec {
 }
 
 /** 存一堂課。同一天已經有課就合併（字、例句補上新的，摘要和測驗用新的） */
-export async function saveLesson(data: Omit<LessonRec, 'id' | 'createdAt'>) {
+export async function saveLesson(input: Omit<LessonRec, 'id' | 'createdAt'>) {
+  // 筆記沒寫中文的字（表格只有英文解析）用字典的中文
+  const data = { ...input, words: input.words.map((w) => (w.zh ? w : { ...w, zh: entryFor(w).zh })) }
   const id = lessonId(data.date)
   await db.transaction('rw', [db.lessons, db.books, db.entries, db.examples, db.memberships], async () => {
     const old = await db.lessons.get(id)

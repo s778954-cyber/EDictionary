@@ -10,6 +10,13 @@ import { db } from '../data/db'
 import { startDict, useDict } from '../data/entry'
 import { getPendingLesson, lessonId, saveLesson, setPendingLesson, weekOf } from '../data/lesson'
 import { PromptBox } from './Lessons'
+import { lookup, zhText } from '../data/dict'
+
+/** 筆記沒寫中文時，預覽先顯示字典的中文（存的時候也會用這個） */
+const dictZh = (id: string) => {
+  const d = lookup(id)
+  return d ? zhText(d.zh) : ''
+}
 
 export default function LessonImport() {
   const { t } = useSettings()
@@ -77,7 +84,7 @@ export default function LessonImport() {
                     <span className="mono" style={{ fontSize: '1.0625rem', fontWeight: 700 }}>{w.text}</span>
                     {w.pos && <span className="pos">{w.pos}</span>}
                   </span>
-                  <span className="sub">{w.zh}</span>
+                  <span className="sub">{w.zh || dictZh(w.entryId)}</span>
                   {w.examples[0] && <span className="sub" style={{ color: 'var(--text-3)' }}>{w.examples[0].en}{w.examples.length > 1 ? ` (+${w.examples.length - 1})` : ''}</span>}
                 </span>
               </button>
