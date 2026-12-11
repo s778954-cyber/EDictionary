@@ -59,7 +59,10 @@ export default function LessonImport() {
         </div>
         <DictStatus status={status} onRetry={startDict} />
 
-        {!data.words.length && (
+        {!data.words.length && (data.sections.length > 0 || data.questions.length > 0) && (
+          <p className="hint">{t('importLessonPattern', { s: data.sections.length, q: data.questions.length })}</p>
+        )}
+        {!data.words.length && !data.sections.length && !data.questions.length && (
           <>
             <p className="hint">{t('importLessonNone')}</p>
             <PromptBox />
@@ -97,7 +100,7 @@ export default function LessonImport() {
           <span>{t('selectedOf', { n: words.length, total: data.words.length })}</span>
           <span>{t('tapToToggle')}</span>
         </div>
-        <button type="button" className="btn-big" disabled={!valid || saving || status !== 'ready' || (!words.length && !data.sections.length)} onClick={save}>
+        <button type="button" className="btn-big" disabled={!valid || saving || status !== 'ready' || (!words.length && !data.sections.length && !data.questions.length)} onClick={save}>
           {t('importLessonSave')}
         </button>
       </div>

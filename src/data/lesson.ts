@@ -222,7 +222,7 @@ function parseBlocks(blocks: Block[], fileName: string): Omit<LessonRec, 'id' | 
 }
 
 /** 讀筆記規則的版本（貼上頁顯示，確認手機上是不是新版） */
-export const PARSER_VERSION = '2026-12-10d'
+export const PARSER_VERSION = '2026-12-11a'
 
 export const today = () => {
   const d = new Date()
@@ -453,13 +453,99 @@ export function parseLessonText(txt: string, fileName = '') {
     // 項目符號（• ◦ ▪）前面一定換行：iPhone 複製 NotebookLM 時常常整份變成一行
     .replace(/\s*([•◦▪●○■□])\s*/g, '\n$1 ')
   const t1 = tableText(mdTables(looseTables(t0)))
+    // 開頭的「1 天前」「3 小時前」是 NotebookLM 畫面字
+    .replace(/(^|\n)([•◦]\s*)?\d+\s*(?:天|小時|分鐘|週|個月)前\s*/g, '$1')
   const t = squashed ? oneLine(t1) : t1
   // 兩種規則都讀一次（照原文有沒有 Markdown 決定先後），取找到比較多字、段落的那個
   const hasMd = /\*\*|^#{1,6}\s/m.test(t0)
   const a = parseTextAs(t, fileName, !hasMd)
   const b = parseTextAs(hasMd ? t.replace(/^#{1,6}\s+/gm, '') : t, fileName, hasMd)
   const score = (r: typeof a) => r.words.length * 100 + r.sections.length
-  return score(b) > score(a) ? b : a
+  return addLoose(score(b) > score(a) ? b : a, t0)
+}
+
+// ── 保底：筆記沒照固定格式時，直接從整份文字找 ──
+type Parsed = ReturnType<typeof parseBlocks>
+const ENG = "[A-Z][A-Za-z'’]*(?:[ -][A-Za-z'’]+){0,4}"
+/** 間接問句的開頭（Could you tell me…、Do you know…、I was wondering if…） */
+const INDIRECT = /^((?:Could|Can|Would) you (?:please )?(?:tell|explain to) me|Would you mind (?:telling|explaining to) me|Do you mind telling me|Do you know|Do you have any idea|I was wondering if you could tell me|I was wondering(?: if| whether)?)\s+(.+)$/i
+const lowFirst = (s: string) => (/^I\b/.test(s) ? s : s[0].toLowerCase() + s.slice(1))
+/** 「說明到第一個句號」：去掉引號裡的英文以外，最多 80 字 */
+const upToStop = (s: string) => (s.match(/^[^。]{1,80}。?/)?.[0] ?? '').replace(/[：:]\s*$/, '').trim()
+
+/**
+ * 1. 單字：「Pharmacy (n.) 藥局、藥房：…」「Nearest / Closest (adj.) 最接近的」
+ * 2. 片語：「Would you mind telling me... / Do you mind telling me...（您介意告訴我……嗎？）」
+ * 3. 例句：引號裡的英文句子，後面（中文）當翻譯；放進用到的片語，沒對到的放「課堂例句」
+ * 4. 改寫題：「直接問句？間接問句？」連在一起的對照 → 選出正確的間接問句
+ * 單字和片語只在原本規則找到不到 3 個時才補；例句、改寫題一律補（重複的不加）。
+ */
+function addLoose(r: Parsed, raw: string): Parsed {
+  const t = raw.replace(/\s*\n\s*/g, ' ')
+  const words = [...r.words]
+  const add = (text: string, pos: string, zh: string, note = '') => {
+    const id = norm(text)
+    if (!id || words.some((w) => w.entryId === id)) return
+    words.push({ entryId: id, text, pos, zh, note: note || undefined, examples: [] })
+  }
+  if (words.length < 3) {
+    // 1. 單字
+    const W = new RegExp(`(?<![A-Za-z])(${ENG}(?:\\s*[/／]\\s*${ENG})*)\\s*[（(]((?:adj|adv|n|v|phr|prep|conj|pron)\\.(?:\\s*[/／]\\s*(?:adj|adv|n|v|phr)\\.)*)[)）]\\s*([㐀-鿿][^：:。（(“"]{0,30})[：:]?([^。]{0,80})`, 'g')
+    for (const m of t.matchAll(W)) {
+      const names = m[1].split(/\s*[/／]\s*/).map((x) => x.trim())
+      for (const n of names) add(n, m[2].replace(/\s+/g, ''), m[3].trim(), [names.length > 1 ? `也可以說：${names.filter((x) => x !== n).join(' / ')}。` : '', m[4].trim()].join(''))
+    }
+    // 2. 片語（以 ... 結尾，後面接（中文））
+    const P = /(?<![A-Za-z])([A-Z][A-Za-z'’]*(?:\s+[A-Za-z'’]+)*(?:\.{3}|…)?(?:\s*[/／]\s*[A-Za-z'’]+(?:\s+[A-Za-z'’]+)*(?:\.{3}|…)?)*)\s*[（(]([^（()）]*[㐀-鿿][^（()）]*)[)）][：:]?([^。]{0,80})/g
+    for (const m of t.matchAll(P)) {
+      if (!/(\.{3}|…)$/.test(m[1])) continue
+      const alts = m[1].split(/\s*[/／]\s*/).map((x) => x.replace(/\.{3}|…/g, '').trim()).filter(Boolean)
+      // 「I was wondering if / whether」：小寫開頭的單字是同一句的另一種寫法
+      const main = alts.filter((x) => /^[A-Z]/.test(x))
+      const minor = alts.filter((x) => !/^[A-Z]/.test(x))
+      const note = (x: string) => [minor.length ? `也可以把最後換成：${minor.join(' / ')}。` : '', main.length > 1 ? `也可以說：${main.filter((y) => y !== x).join(' / ')}。` : '', m[3].trim()].join('')
+      for (const x of main) if (x.split(' ').length >= 2) add(x, 'phr.', m[2].trim(), note(x))
+    }
+  }
+
+  // 3. 例句
+  const loose: LessonExample[] = []
+  const seen = new Set(words.flatMap((w) => w.examples.map((e) => e.en)))
+  for (const m of t.matchAll(/[“"]([A-Z][^“”"]{6,}?[.?!])[”"]\s*(?:[（(]([^（()）]*[㐀-鿿][^（()）]*)[)）])?/g)) {
+    const ex: LessonExample = { en: m[1].trim(), zh: (m[2] ?? '').replace(/^.{0,8}?：/, '').trim(), fromClass: true }
+    if (ex.en.split(' ').length < 3 || /(\.{2,}|…)$/.test(ex.en) || seen.has(ex.en)) continue
+    seen.add(ex.en)
+    const low = ex.en.toLowerCase()
+    const hits = words.filter((w) => low.includes(w.text.toLowerCase()))
+    if (hits.length) for (const w of hits) w.examples.push(ex)
+    else loose.push(ex)
+  }
+
+  // 4. 改寫題：直接問句後面緊接著間接問句
+  const questions = [...r.questions]
+  const PAIR = /(?<![A-Za-z])([A-Z][^?？。“”"㐀-鿿]{3,80}\?)\s*([A-Z][^?？。“”"㐀-鿿]{3,120}\?)(?=\s*([^?？]{0,120}))/g
+  for (const m of t.matchAll(PAIR)) {
+    const [direct, right] = [m[1].trim(), m[2].trim()]
+    const p = right.match(INDIRECT)
+    if (INDIRECT.test(direct) || !p) continue
+    const body = lowFirst(direct)
+    const wrong = new Set<string>([`${p[1]} ${body}`])
+    // 有 does／do／did：拿掉了但動詞沒變回去（Do you know how much it cost?）
+    const aux = direct.match(/^(.*?)\s(does|do|did)\s(.+)$/i)
+    if (aux) wrong.add(`${p[1]} ${lowFirst(aux[1])} ${aux[3]}`)
+    // Yes/No 問句：少了 if
+    else if (/^(if|whether)\s/i.test(p[2])) wrong.add(`${p[1]} ${p[2].replace(/^(if|whether)\s+/i, '')}`)
+    wrong.add(direct) // 沒改成間接問句
+    wrong.delete(right)
+    const options = [right, ...wrong].slice(0, 4)
+    const why = upToStop(m[3])
+    const q: LessonQ = { q: `改成間接問句：${direct}`, options, answer: 0, why: hasZh(why) ? why : `正確：${right}` }
+    if (!questions.some((x) => x.q === q.q)) questions.push(q)
+  }
+
+  const sections = [...r.sections]
+  if (loose.length) sections.push({ title: '課堂例句', groups: [{ lines: loose.map((e) => (e.zh ? `${e.en}（${e.zh}）` : e.en)) }] })
+  return { ...r, words, sections, questions }
 }
 
 /** 整份幾乎沒換行時，自己切開：段落編號「1. 」、英文括號標題後面直接接中文、第一行標題 */

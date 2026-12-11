@@ -302,6 +302,7 @@ const zh = {
   importLessonDate: '上課日期',
   importLessonFound: '找到 {w} 個單字／片語、{s} 段課堂內容、{q} 題測驗',
   importLessonNone: '這份筆記沒找到單字。請確認 NotebookLM 用下面的固定格式整理。',
+  importLessonPattern: '今天沒有新單字，是句型課：已整理 {s} 段課堂內容、{q} 題練習，可以直接建立課程。',
   importLessonExists: '這天已經有課程，會合併：補上新的字，課堂內容換成這份。',
   importLessonSave: '建立課程',
   importLessonSaved: '已建立 {date} 的課程',

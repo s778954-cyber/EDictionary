@@ -291,6 +291,7 @@ const en: Messages = {
   importLessonDate: 'Class date',
   importLessonFound: 'Found {w} words/phrases, {s} note sections, {q} quiz questions',
   importLessonNone: 'No words found. Ask NotebookLM to use the fixed format below.',
+  importLessonPattern: 'No new words today — a sentence-pattern class: {s} note sections and {q} practice questions are ready. You can create the class.',
   importLessonExists: 'There is already a class on this day. New words will be added and the notes replaced.',
   importLessonSave: 'Create class',
   importLessonSaved: 'Class on {date} created',
