@@ -1,10 +1,11 @@
 // 13 課程首頁：依週分組（最新的週在上面）。右上「匯入筆記」選 NotebookLM 的課堂筆記。
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { IconDownload, IconNext } from '../components/Icons'
 import { useToast } from '../components/Toast'
 import { useSettings } from '../settings'
+import { syncCloudLessons } from '../data/cloudLessons'
 import { groupWeeks, readLessonFile, setPendingLesson, today, useLessons, weekOf, weekRange } from '../data/lesson'
 
 /** 選檔 → 讀筆記 → 到預覽畫面（課程首頁、週頁共用） */
@@ -39,6 +40,14 @@ export default function Lessons() {
   const picker = useLessonPicker()
   const weeks = groupWeeks(lessons ?? [])
   const thisWeek = weekOf(today())
+  const toast = useToast()
+  // 打開課程頁時抓雲端的新課（Claude 整理好的筆記）
+  useEffect(() => {
+    syncCloudLessons()
+      .then((n) => n && toast(t('cloudLessonsAdded', { n })))
+      .catch(() => {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <Page tab="lessons" className="top g20">

@@ -11,13 +11,16 @@ const URL = (import.meta.env.VITE_SUPABASE_URL || SUPABASE_URL)?.trim().replace(
 const KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || SUPABASE_PUBLIC_KEY)?.trim()
 export const cloudConfigured = !!(URL && KEY)
 
-async function fetchWords(): Promise<CloudWord[]> {
+/** 用公開金鑰讀 Supabase 的一張表（只能讀） */
+export async function cloudGet<T>(query: string): Promise<T> {
   const headers: Record<string, string> = { apikey: KEY! }
   if (!KEY!.startsWith('sb_')) headers.Authorization = `Bearer ${KEY}` // 舊版 anon 金鑰（JWT）要多帶這個
-  const r = await fetch(`${URL}/rest/v1/words?select=english,chinese,pos,example,type,category,subcategory,created_at&order=created_at.asc,id.asc`, { headers })
+  const r = await fetch(`${URL}/rest/v1/${query}`, { headers })
   if (!r.ok) throw new Error(`${r.status}`)
   return r.json()
 }
+
+const fetchWords = () => cloudGet<CloudWord[]>('words?select=english,chinese,pos,example,type,category,subcategory,created_at&order=created_at.asc,id.asc')
 
 /** 從雲端抓最新資料，整份換掉手機裡的副本 */
 export async function syncCloud() {

@@ -266,6 +266,7 @@ const zh = {
   translating: '翻譯中…',
   navLessons: '課程',
   didYouMean: '你是不是要找',
+  cloudLessonsAdded: '雲端新增了 {n} 堂課',
   lessonsTitle: '課程',
   lessonsImport: '選檔案',
   lessonsPaste: '貼上筆記',

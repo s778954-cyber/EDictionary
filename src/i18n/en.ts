@@ -255,6 +255,7 @@ const en: Messages = {
   translating: 'Translating…',
   navLessons: 'Classes',
   didYouMean: 'Did you mean',
+  cloudLessonsAdded: '{n} new class(es) from the cloud',
   lessonsTitle: 'Classes',
   lessonsImport: 'File',
   lessonsPaste: 'Paste notes',

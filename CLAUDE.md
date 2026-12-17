@@ -99,7 +99,10 @@ Reid，程式新手。請用白話、簡單的方式說明；每一步先說明�
 - **例句自動中文翻譯**（2026-12-10，Reid 要求）：單字／片語頁的例句沒有中文時自動翻譯（見技術表），跟著眼睛隱藏、可點＊＊＊偷看；按「修改」會預填機器翻譯，存下來就變成自己的翻譯。課程頁、閃卡背面的例句還沒接。
 - **片語搜尋修正**（2026-12-08）：搜尋片語會自動試其他寫法：拿掉開頭 be／to／get、第一個字換原形（be tied up → tied up → tie up）、my／your… 與 one's 互換（recharge my battery → recharge one's battery）。拼錯的片語會出現「你是不是要找」（編輯距離 ≤ 2，例：be tired up → be tied up、tie up）。程式在 `src/data/dict.ts` 的 `phraseKeys`、`suggestPhrases`。
 
+- **雲端課程**（2026-12-18，Reid 要求）：Supabase 新增 `lessons` 表（建表見 `supabase/lessons.sql`，公開金鑰只能讀）。Reid 在電腦跑 `英文課筆記.bat`（Gemini 聽 Preply 錄音整理筆記，不再用 NotebookLM）後，Claude 用 `parseLessonText` 讀筆記、把結果寫進 `lessons`。App 打開課程頁時 `syncCloudLessons()`（`src/data/cloudLessons.ts`）自動抓下來用 `saveLesson` 存進手機，只在雲端 `updated_at` 變了才存（記在 settings `cloudLessonsSeen`），所以手機刪掉的課不會跑回來；有新課會跳提示。`cloud.ts` 多了共用的 `cloudGet()`。第一堂：12/17 Jacob 試上課（15 字、5 題測驗）。
+
 ## 下一步
+0. **請 Reid 驗收雲端課程**（2026-12-18）：iPhone 打開「課程」→ 應跳出「雲端新增了 1 堂課」，12/14–12/20 這週出現 12/17。
 0. **請 Reid 驗收課程功能**（2026-12-08）：在 iPhone 用「貼上筆記」貼一份課堂筆記 → 看課程頁、本週複習、錯題再練；搜尋 be tied up、be tired up。之後上課用「給 NotebookLM 的固定指令」整理，才會有延伸例句和課後測驗。
 1. ~~閃卡要能加入新單字~~ ✅ 2026-11-28 已做：複習頁「選擇單字本」多了「全部單字（所有單字本）」並設為預設，新加的字一定在裡面、排最前面（`ALL_BOOKS` in `src/data/books.ts`）。也修了閃卡在複習紀錄還沒讀好就決定牌組的問題。說明給 Reid：首頁「已存單字」是全部字數，「待複習」會少掉按過「記得了」、還沒到期的字（1、3、7、14、30 天後再出現），所以 189 vs 188 是正常的。請 Reid 在 iPhone 確認。
 2. 階段 3 的 JSON 備份、測驗已驗收；例句中文翻譯＋例句核對待 Reid 驗收；然後依 `docs/SPEC.md` 做階段 3：閃卡的測驗模式（四選一）、貼上文字／Word／PDF 匯入、例句核對（LanguageTool）、**JSON 備份匯出／匯入**（優先，手機資料只存在本機）。
