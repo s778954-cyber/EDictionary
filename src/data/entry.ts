@@ -7,6 +7,7 @@ import {
 } from './dict'
 import { addExample, db, ensureEntry, setBooks, updateEntry, type EntryRec, type ExampleRec } from './db'
 import { fetchAudio, fetchOnline } from './online'
+import { countability } from './countable'
 
 export type EntryView = {
   id: string
@@ -38,7 +39,8 @@ export function viewOf(id: string, rec?: EntryRec | null): EntryView | undefined
   let forms: Form[] = []
   if (type === 'word') {
     const all = [...exchangeForms(d?.exchange ?? ''), ...(wn?.forms ?? [])]
-    forms = sortForms(all.filter((f, i) => f.v !== text && all.findIndex((x) => x.k === f.k) === i))
+    const uncount = ['U', 'P'].includes(countability(text)?.kind ?? '') // 不可數、只有複數：字典列的複數（equipments）是錯的，不顯示
+    forms = sortForms(all.filter((f, i) => f.v !== text && all.findIndex((x) => x.k === f.k) === i && !(uncount && f.k === 'formPlural')))
   } else forms = phraseForms(text)
   return {
     id,
