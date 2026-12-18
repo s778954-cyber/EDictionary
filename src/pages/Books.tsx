@@ -6,6 +6,7 @@ import { Page } from '../components/Page'
 import { BookGlyph, IconBook, IconDownload, IconNext, IconPlus } from '../components/Icons'
 import { NameSheet } from '../components/BookPicker'
 import { CloudBook } from '../components/CloudBook'
+import { SentenceBank } from '../components/SentenceBank'
 import { cloudConfigured } from '../data/cloud'
 import { useSettings } from '../settings'
 import { createBook, db, INBOX } from '../data/db'
@@ -18,7 +19,7 @@ export default function Books() {
   const [adding, setAdding] = useState(false)
   // 上方分頁：雲端單字本／我的情境本（記在網址上，返回時停在同一頁）
   const [params, setParams] = useSearchParams()
-  const tab = (params.get('tab') ?? (cloudConfigured ? 'cloud' : 'local')) as 'cloud' | 'local'
+  const tab = (params.get('tab') ?? (cloudConfigured ? 'cloud' : 'local')) as 'cloud' | 'local' | 'sent'
   const books = useBooks()
   const ms = useMemberships()
   const types = new Map((useLiveQuery(() => db.entries.toArray(), []) ?? []).map((e) => [e.id, e.type]))
@@ -53,10 +54,13 @@ export default function Books() {
       <div className="seg" role="group">
         <button type="button" className={tab === 'cloud' ? 'on' : ''} aria-pressed={tab === 'cloud'} onClick={() => setParams({ tab: 'cloud' }, { replace: true })}>{t('cloudTab')}</button>
         <button type="button" className={tab === 'local' ? 'on' : ''} aria-pressed={tab === 'local'} onClick={() => setParams({ tab: 'local' }, { replace: true })}>{t('localTab')}</button>
+        <button type="button" className={tab === 'sent' ? 'on' : ''} aria-pressed={tab === 'sent'} onClick={() => setParams({ tab: 'sent' }, { replace: true })}>{t('sentTab')}</button>
       </div>
 
       {tab === 'cloud' ? (
         <CloudBook />
+      ) : tab === 'sent' ? (
+        <SentenceBank />
       ) : (
       <>
       <div className="stack">
