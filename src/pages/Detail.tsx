@@ -13,6 +13,7 @@ import { addExample, deleteExample, ensureEntry, setExampleZh, pushRecent, updat
 import { useBooks } from '../data/books'
 import { entryPath, recFromView, saveToBooks, useEntry, useOnlineExamples, type EntryView } from '../data/entry'
 import { bookName, useShowZh } from '../helpers'
+import { countability, type CountInfo } from '../data/countable'
 
 /** 詳情頁共用：開頁記到「最近搜尋」、存例句、改中文、選單字本 */
 export function useDetail(id: string) {
@@ -115,6 +116,7 @@ export default function Detail() {
           <Speaker text={e.text} audio={e.rec?.audio} />
         </div>
         {e.syllables.length > 1 && <Syllables parts={e.syllables} />}
+        <CountTag info={countability(e.text)} />
         {inBooks.length > 0 && (
           <button type="button" className="in-books" onClick={() => d.setPicking(true)}>
             <IconBook size={14} />
@@ -181,6 +183,23 @@ export default function Detail() {
 
       {d.picking && <BookPicker initial={d.bookIds} onClose={() => d.setPicking(false)} onSave={d.saveBooks} />}
     </Page>
+  )
+}
+
+/** 名詞可數／不可數標籤＋一句話規則 */
+function CountTag({ info }: { info?: CountInfo }) {
+  const { t, lang } = useSettings()
+  if (!info) return null
+  const label = { C: t('countC'), U: t('countU'), CU: t('countCU'), P: t('countP') }[info.kind]
+  const hint = { C: t('countCHint'), U: t('countUHint'), CU: t('countCUHint'), P: t('countPHint') }[info.kind]
+  return (
+    <div className="row-h" style={{ gap: 8, alignItems: 'flex-start' }}>
+      <span className="tg" style={{ marginTop: 2 }}>{label}</span>
+      <span className="hint">
+        {hint}
+        {info.note && (lang === 'en' ? ` ${info.note.en}` : info.note.zh)}
+      </span>
+    </div>
   )
 }
 

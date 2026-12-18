@@ -101,7 +101,10 @@ Reid，程式新手。請用白話、簡單的方式說明；每一步先說明�
 
 - **雲端課程**（2026-12-18，Reid 要求）：Supabase 新增 `lessons` 表（建表見 `supabase/lessons.sql`，公開金鑰只能讀）。Reid 在電腦跑 `英文課筆記.bat`（Gemini 聽 Preply 錄音整理筆記，不再用 NotebookLM）後，Claude 用 `parseLessonText` 讀筆記、把結果寫進 `lessons`。App 打開課程頁時 `syncCloudLessons()`（`src/data/cloudLessons.ts`）自動抓下來用 `saveLesson` 存進手機，只在雲端 `updated_at` 變了才存（記在 settings `cloudLessonsSeen`），所以手機刪掉的課不會跑回來；有新課會跳提示。`cloud.ts` 多了共用的 `cloudGet()`。第一堂：12/17 Jacob 試上課（15 字、5 題測驗）。
 
+- **名詞可數／不可數標籤**（2026-12-18，Reid 要求）：單字頁音節下面顯示 `C 可數`／`U 不可數`／`C/U 看意思`／`只有複數`，旁邊一句話規則（a / many / a few 或 much / a little），C/U 另附這個字兩種意思的說明。ECDICT 沒有這種資料、複數欄也不可靠（equipments、moneys），所以用 `src/data/countable.ts` 手整理清單（常用不可數約 200 字、兩種都可以約 45 字、只有複數 16 字）；不在清單、字典主要詞性是 n. 且有列複數的才標可數，其他不標（寧可不標也不要標錯）。要補字直接改這個檔的清單。
+
 ## 下一步
+0. **請 Reid 驗收可數／不可數標籤**（2026-12-18）：查 equipment、chance、experience、clothes，看單字下面的標籤。
 0. **請 Reid 驗收雲端課程**（2026-12-18）：iPhone 打開「課程」→ 應跳出「雲端新增了 1 堂課」，12/14–12/20 這週出現 12/17。
 0. **請 Reid 驗收課程功能**（2026-12-08）：在 iPhone 用「貼上筆記」貼一份課堂筆記 → 看課程頁、本週複習、錯題再練；搜尋 be tied up、be tired up。之後上課用「給 NotebookLM 的固定指令」整理，才會有延伸例句和課後測驗。
 1. ~~閃卡要能加入新單字~~ ✅ 2026-11-28 已做：複習頁「選擇單字本」多了「全部單字（所有單字本）」並設為預設，新加的字一定在裡面、排最前面（`ALL_BOOKS` in `src/data/books.ts`）。也修了閃卡在複習紀錄還沒讀好就決定牌組的問題。說明給 Reid：首頁「已存單字」是全部字數，「待複習」會少掉按過「記得了」、還沒到期的字（1、3、7、14、30 天後再出現），所以 189 vs 188 是正常的。請 Reid 在 iPhone 確認。
