@@ -246,6 +246,16 @@ const zh = {
 
   // 雲端單字本
   cloudTab: '雲端單字本',
+  appVersion: 'VERSION 版本',
+  appVersionHint: '這是這個版本的更新時間（台灣時間）。我說「已經上線」時，這裡的時間應該要是那之後的。',
+  checkUpdate: '檢查更新',
+  updateChecking: '檢查中…',
+  updateFound: '找到新版本，下載好會自動重新整理',
+  updateLatest: '已經是最新版',
+  updateFailed: '檢查失敗，請確認有連上網路',
+  forceUpdate: '強制更新',
+  forceUpdateHint: '檢查更新沒反應時用。只會重新下載 App 程式和字典，你的單字本、例句、課程都不會刪掉。',
+  forceUpdateConfirm: '要重新下載 App 嗎？單字本、例句、課程等資料都會保留。需要連網，字典約 8 MB。',
   sentTab: '句子庫',
   sentRead: '看句子',
   sentPractice: '中→英練習',

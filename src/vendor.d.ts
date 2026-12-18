@@ -16,3 +16,6 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL?: string
   readonly VITE_SUPABASE_ANON_KEY?: string
 }
+
+/** 打包時間（vite.config.ts define），設定頁顯示用 */
+declare const __BUILD__: string

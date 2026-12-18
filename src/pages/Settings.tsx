@@ -1,5 +1,5 @@
 // 11 設定：語言、外觀、字體、備份
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Page } from '../components/Page'
 import { IconDownload, IconUpload } from '../components/Icons'
 import { useToast } from '../components/Toast'
@@ -42,6 +42,31 @@ export default function Settings() {
       if (file.current) file.current.value = ''
     }
   }
+  // 手動更新：先檢查有沒有新版；「強制更新」只清掉 App 程式的快取（單字、課程等資料存在手機資料庫，不會刪）
+  const [checking, setChecking] = useState(false)
+  const checkUpdate = async () => {
+    setChecking(true)
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration()
+      await reg?.update()
+      if (reg?.installing || reg?.waiting) {
+        toast(t('updateFound'))
+        setTimeout(() => location.reload(), 3000)
+      } else toast(t('updateLatest'))
+    } catch {
+      toast(t('updateFailed'))
+    } finally {
+      setChecking(false)
+    }
+  }
+  const forceUpdate = async () => {
+    if (!confirm(t('forceUpdateConfirm'))) return
+    const regs = (await navigator.serviceWorker?.getRegistrations()) ?? []
+    await Promise.all(regs.map((r) => r.unregister()))
+    const keys = (await caches?.keys()) ?? []
+    await Promise.all(keys.map((k) => caches.delete(k)))
+    location.reload()
+  }
   const opt = <T extends string>(v: T, k: keyof Messages) => ({ v, label: t(k) })
 
   return (
@@ -81,6 +106,17 @@ export default function Settings() {
           <span>{t('voiceUs')}</span>
           <span className="sub">{t('voiceHint')}</span>
         </div>
+      </div>
+
+      <div className="stack">
+        <span className="lab">{t('appVersion')}</span>
+        <div className="act" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
+          <span className="mono">{__BUILD__}</span>
+          <span className="sub">{t('appVersionHint')}</span>
+        </div>
+        <button type="button" className="act" disabled={checking} onClick={() => void checkUpdate()}><span className="grow">{checking ? t('updateChecking') : t('checkUpdate')}</span></button>
+        <button type="button" className="act" onClick={() => void forceUpdate()}><span className="grow">{t('forceUpdate')}</span></button>
+        <div className="hint">{t('forceUpdateHint')}</div>
       </div>
 
       <p className="hint" style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-3)' }}>{t('credits')}</p>

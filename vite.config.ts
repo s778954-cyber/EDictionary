@@ -4,8 +4,12 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // base: './' 讓打包後的檔案用相對路徑，放到 GitHub Pages 子網址（/EDictionary/）也能正常開。
 // PWA：把整個 App（含離線字典）存進手機，沒網路也能打開、查字。
+// 版本時間：顯示在設定頁，用來確認手機上是不是最新版（台灣時間）
+const BUILD = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 16).replace('T', ' ')
+
 export default defineConfig({
   base: './',
+  define: { __BUILD__: JSON.stringify(BUILD) },
   plugins: [
     react(),
     VitePWA({
